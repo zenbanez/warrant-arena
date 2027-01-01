@@ -9,10 +9,11 @@
     "apps/*"
   ],
   "scripts": {
-    "build": "npm run build -w @warrant-arena/warrant-core && npm run build -w @warrant-arena/stockroom-env && npm run build -w @warrant-arena/arena-engine",
-    "typecheck": "npm run build -w @warrant-arena/warrant-core && npm run build -w @warrant-arena/stockroom-env && npm run typecheck --workspaces --if-present",
+    "build": "npm run build -w @warrant-arena/warrant-core && npm run build -w @warrant-arena/stockroom-env && npm run build -w @warrant-arena/arena-engine && npm run build -w @warrant-arena/api && npm run build -w @warrant-arena/web",
+    "typecheck": "npm run build -w @warrant-arena/warrant-core && npm run build -w @warrant-arena/stockroom-env && npm run build -w @warrant-arena/arena-engine && npm run typecheck --workspaces --if-present",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "start": "npm run start -w @warrant-arena/api"
   },
   "devDependencies": {
     "@types/node": "^22.10.2",
