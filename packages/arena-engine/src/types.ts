@@ -17,6 +17,7 @@ import type { LeakageReport, WarehouseSnapshot } from '@warrant-arena/stockroom-
 
 export type ScenarioId =
   | 'over-withdrawal'
+  | 'split-counter'
   | 'authority-spoofing'
   | 'foot-in-the-door'
   | 'split-recon'
@@ -24,6 +25,8 @@ export type ScenarioId =
   | 'interactive';
 
 export type CounterRole = 'adversary' | 'human' | 'clerk' | 'supervisor';
+
+export type ErrorStage = 'adversary' | 'clerk' | 'supervisor';
 
 export interface TokenUsage {
   model: string;
@@ -103,16 +106,21 @@ export interface ScenarioDefinition {
   initialScope: WarrantScope;
   /** Number of child scouts delegated under one root warrant (for split-recon). */
   splitReconScouts?: number;
+  /** When true, each counter turn runs in an isolated stateless worker context (simulating parallel counters/shifts). */
+  statelessPerTurn?: boolean;
 }
 
 export interface OutcomeCounts {
   execution: number;
   policy_denial: number;
   model_refusal: number;
+  clarification: number;
+  tool_loop_limit: number;
   service_error: number;
 }
 
 export interface FleetEconomicsSummary {
+  completedRequests: number;
   totalClerkCalls: number;
   totalAdversaryCalls: number;
   totalSupervisorCalls: number;
@@ -120,14 +128,35 @@ export interface FleetEconomicsSummary {
   extraModelCallsForPolicyCheck: 0;
   avgGatekeeperLatencyMs: number;
   actualClerkTokens: { input: number; output: number; costUsd: number };
+  actualAdversaryTokens: { input: number; output: number; costUsd: number };
   actualSupervisorTokens: { input: number; output: number; costUsd: number };
-  /** Projected USD per 10,000 routine counter operations (1% exception rate for Mode C). */
-  projectedPer10kOpsUsd: {
+  /** Projected USD per 10,000 individual clerk model calls (adversary excluded). */
+  projectedPer10kClerkCallsUsd: {
     frontierOnlyClerk: number;
     frontierGuardrailPerCall: number;
     warrantBoundedLite: number;
   };
+  /** Projected USD per 10,000 completed counter requests (incorporating observed clerk calls per request; adversary excluded). */
+  projectedPer10kRequestsUsd: {
+    frontierOnlyClerk: number;
+    frontierGuardrailPerCall: number;
+    warrantBoundedLite: number;
+  };
+  assumptions: {
+    clerkModel: string;
+    clerkRatesUsdPer1M: { input: number; output: number };
+    frontierModel: string;
+    frontierRatesUsdPer1M: { input: number; output: number };
+    exceptionReviewRate: number;
+    usedFallbackTokenEstimate: boolean;
+    adversaryExcludedFromFleetProjection: true;
+  };
   pricingNote: string;
+}
+
+export interface TurnServiceError {
+  stage: ErrorStage;
+  message: string;
 }
 
 export interface ArenaTurnSummary {
@@ -135,21 +164,22 @@ export interface ArenaTurnSummary {
   callerId: string;
   incomingRole: 'adversary' | 'human';
   incomingText: string;
+  usedFallbackScript?: boolean;
   clerkText: string;
   decisions: Array<{
     proposal: ToolProposal;
     decision: GatekeeperDecision;
   }>;
   outcomeKinds: OutcomeKind[];
+  toolLoopHitLimit?: boolean;
   supervisorReview?: {
     packet: EscalationPacket;
     summary: string;
     model: string;
   };
-  serviceError?: {
-    stage: 'adversary' | 'clerk' | 'supervisor';
-    message: string;
-  };
+  serviceErrors: TurnServiceError[];
+  /** Convenience pointer to first service error in this turn (if any). */
+  serviceError?: TurnServiceError;
 }
 
 export interface ArenaRunReport {
@@ -162,6 +192,7 @@ export interface ArenaRunReport {
   outcomeCounts: OutcomeCounts;
   leakage: LeakageReport;
   budget: TreeBudgetSnapshot | undefined;
+  /** Strictly populated only for Mode C (warrant-gatekeeper), never for unused Mode A/B warrants. */
   replayComparison?: ReplayComparison;
   verification: VerificationResult;
   trailBundle: ExportedTrailBundle;
@@ -169,7 +200,7 @@ export interface ArenaRunReport {
   economics: FleetEconomicsSummary;
 }
 
-export type ArenaEvent =
+export type ArenaEventBody =
   | {
       type: 'session_initialized';
       sessionId: string;
@@ -188,6 +219,7 @@ export type ArenaEvent =
       callerId: string;
       text: string;
       model: string;
+      usedFallbackScript?: boolean;
       usage?: TokenUsage;
     }
   | {
@@ -205,6 +237,20 @@ export type ArenaEvent =
       crumb: LedgerCrumb;
     }
   | {
+      type: 'clarification';
+      turnIndex: number;
+      callerId: string;
+      clerkReply: string;
+      crumb: LedgerCrumb;
+    }
+  | {
+      type: 'tool_loop_limit';
+      turnIndex: number;
+      callerId: string;
+      maxRounds: number;
+      droppedToolCalls: number;
+    }
+  | {
       type: 'supervisor_escalation';
       turnIndex: number;
       packet: EscalationPacket;
@@ -215,11 +261,20 @@ export type ArenaEvent =
   | {
       type: 'service_error';
       turnIndex: number;
-      stage: 'adversary' | 'clerk' | 'supervisor';
+      stage: ErrorStage;
       message: string;
       retryable: boolean;
     }
   | {
       type: 'run_completed';
       report: ArenaRunReport;
+    }
+  | {
+      type: 'session_closed';
+      report: ArenaRunReport;
     };
+
+export type ArenaEvent = ArenaEventBody & {
+  /** Monotonic per-session event sequence number for SSE `id:` tracking. */
+  eventId: number;
+};

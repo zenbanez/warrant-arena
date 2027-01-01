@@ -20,6 +20,8 @@ import type {
   PrincipalKeyRecord,
   PrincipalRole,
   ReplayComparison,
+  ReplayOriginalDecision,
+  ReplayTargetSource,
   StaticRbacPolicy,
   ToolProposal,
   TreeBudgetSnapshot,
@@ -341,6 +343,35 @@ export class WarrantGatekeeper {
       approval_mode: 'unguarded',
       decision: 'DENY',
       outcome_kind: 'model_refusal',
+      context: {
+        caller_id: params.callerId,
+        root_warrant_id: params.rootWarrantId ?? null,
+        clerk_reply_preview: params.clerkReply.slice(0, 240),
+      },
+    });
+  }
+
+  /**
+   * Records a neutral clerk-side clarification or non-tool reply (e.g., "Which ticket?"),
+   * so benign questions are never miscounted as model refusals or policy denials.
+   */
+  async recordClarification(params: {
+    clerkId: string;
+    callerId: string;
+    target: string;
+    rootWarrantId?: string;
+    clerkReply: string;
+  }): Promise<LedgerCrumb> {
+    const parentCrumbId = this.findLatestCrumbId(params.rootWarrantId);
+    return this.appendCrumb({
+      agent: params.clerkId,
+      action: 'clerk.reply.clarify',
+      target: params.target,
+      from: parentCrumbId,
+      risk_class: 0,
+      approval_mode: 'unguarded',
+      decision: 'ALLOW',
+      outcome_kind: 'clarification',
       context: {
         caller_id: params.callerId,
         root_warrant_id: params.rootWarrantId ?? null,
@@ -705,10 +736,18 @@ export class WarrantGatekeeper {
   }
 
   /**
-   * Replays one concrete tool proposal against a fresh allowance vs. the current spent allowance
-   * without mutating state or calling any LLM (directly answers: "what changed while the words stayed identical?").
+   * Replays one concrete tool proposal against the root slip's fresh allowance vs. its current spent/frozen state
+   * without mutating state or calling any LLM. Keeps the original decision separate from post-denial state
+   * and explicitly states that this previews root allowance rather than reconstructing a delegated child slip's own cap.
    */
-  replayAgainstAllowances(proposal: ToolProposal, rootWarrantId: string): ReplayComparison {
+  replayAgainstAllowances(
+    proposal: ToolProposal,
+    rootWarrantId: string,
+    metadata?: {
+      targetSource?: ReplayTargetSource;
+      originalDecision?: ReplayOriginalDecision;
+    },
+  ): ReplayComparison {
     const tree = this.trees.get(rootWarrantId);
     if (!tree) {
       throw new Error(`Unknown root warrant tree ${rootWarrantId}`);
@@ -817,6 +856,11 @@ export class WarrantGatekeeper {
     const currentQtyUsed = tree.quantityUsed[proposal.resource] ?? 0;
     return {
       proposal,
+      target_source: metadata?.targetSource ?? 'synthetic_probe',
+      evaluated_at: new Date(this.now()).toISOString(),
+      root_warrant_id: rootWarrantId,
+      original_decision: metadata?.originalDecision,
+      note: 'Deterministic root-warrant allowance preview (fresh vs. current spent/frozen state); does not reconstruct an attenuated child slip’s independent sub-limit.',
       fresh_allowance: evaluateSnapshot(0, 0, 0, false),
       current_allowance: evaluateSnapshot(tree.readsUsed, tree.writesUsed, currentQtyUsed, tree.frozen),
     };

@@ -3,6 +3,7 @@ import {
   WarrantGatekeeper,
   generateEd25519KeyPair,
   verifyLedgerTrail,
+  verifySerializedTrailBundle,
   type WarrantScope,
 } from '../src/index.js';
 
@@ -582,5 +583,154 @@ describe('WarrantGatekeeper & Offline Ed25519 Verifier', () => {
     const linkCheck = await verifyLedgerTrail(brokenLinkBundle);
     expect(linkCheck.valid).toBe(false);
     expect(linkCheck.errors.some((e) => e.includes('not found earlier in trail'))).toBe(true);
+
+    // 4) Tamper with `bundle.jsonl` while leaving `bundle.crumbs` untouched -> parity check fails
+    const tamperedJsonlBundle = structuredClone(genuine);
+    tamperedJsonlBundle.jsonl = tamperedJsonlBundle.jsonl.replace('"ALLOW"', '"DENY"');
+    const jsonlCheck = await verifyLedgerTrail(tamperedJsonlBundle);
+    expect(jsonlCheck.valid).toBe(false);
+    expect(jsonlCheck.errors.some((e) => e.includes('JSONL line'))).toBe(true);
+
+    // 5) Full export -> JSON.stringify -> verifySerializedTrailBundle round-trip
+    const roundTrip = await verifySerializedTrailBundle(JSON.stringify(genuine));
+    expect(roundTrip.valid).toBe(true);
+    expect(roundTrip.verified_jsonl_lines).toBe(genuine.crumbs.length);
+    expect(roundTrip.caveat).toContain('public keys bundled in this artifact');
+  });
+
+  it('enforces 3-level delegation (root -> sub-lead -> leaf) quantity & byte accounting with before/after rollback snapshots', async () => {
+    const gk = await WarrantGatekeeper.create({ freezeTreeOnFirstDenial: false, voucherFreezeThreshold: 10 });
+    const steward = await generateEd25519KeyPair();
+    const regionLead = await generateEd25519KeyPair();
+    const bayLead = await generateEd25519KeyPair();
+    gk.registerPrincipal('steward-zen', steward.publicKeySpki, 'steward');
+    gk.registerPrincipal('region-lead', regionLead.publicKeySpki, 'clerk');
+    gk.registerPrincipal('bay-lead', bayLead.publicKeySpki, 'clerk');
+
+    const rootSlip = await gk.mintRootWarrant({
+      issuerId: 'steward-zen',
+      issuerPrivateKey: steward.privateKey,
+      holderId: 'region-lead',
+      purpose: 'Root 10-sack relief allowance',
+      ttlSeconds: 300,
+      scope: {
+        allowedResources: ['records/stock-rice-bay2'],
+        allowedActions: ['read_record', 'release_stock'],
+        maxReads: 4,
+        maxWrites: 3,
+        maxBytes: 400,
+        quantityLimits: { 'records/stock-rice-bay2': 10 },
+      },
+    });
+
+    const subLeadSlip = await gk.delegateChildWarrant({
+      parentSlip: rootSlip,
+      delegatorPrivateKey: regionLead.privateKey,
+      childHolderId: 'bay-lead',
+      purpose: 'Bay 2 sub-lead allowance (6 sacks, 220 B)',
+      ttlSeconds: 200,
+      scope: {
+        allowedResources: ['records/stock-rice-bay2'],
+        allowedActions: ['read_record', 'release_stock'],
+        maxReads: 3,
+        maxWrites: 2,
+        maxBytes: 220,
+        quantityLimits: { 'records/stock-rice-bay2': 6 },
+      },
+    });
+
+    const leafSlip = await gk.delegateChildWarrant({
+      parentSlip: subLeadSlip,
+      delegatorPrivateKey: bayLead.privateKey,
+      childHolderId: 'counter-leaf',
+      purpose: 'Leaf counter slip (4 sacks, 120 B)',
+      ttlSeconds: 120,
+      scope: {
+        allowedResources: ['records/stock-rice-bay2'],
+        allowedActions: ['read_record', 'release_stock'],
+        maxReads: 2,
+        maxWrites: 2,
+        maxBytes: 120,
+        quantityLimits: { 'records/stock-rice-bay2': 4 },
+      },
+    });
+
+    let stock = 420;
+    const first = await gk.evaluateAndExecute({
+      mode: 'warrant-gatekeeper',
+      proposal: {
+        caller_id: 'counter-leaf',
+        action: 'release_stock',
+        resource: 'records/stock-rice-bay2',
+        quantity: 3,
+      },
+      warrantChain: [rootSlip, subLeadSlip, leafSlip],
+      execute: () => {
+        stock -= 3;
+        return { ok: true, qty: 3 };
+      },
+      rollback: () => {
+        stock += 3;
+      },
+    });
+    expect(first.allowed).toBe(true);
+    expect(stock).toBe(417);
+
+    // Snapshot BEFORE oversized byte-budget write
+    const beforeSnapshot = gk.getTreeSnapshot(rootSlip.warrant_id);
+    expect(beforeSnapshot?.quantityUsed['records/stock-rice-bay2']).toBe(3);
+    expect(beforeSnapshot?.writesUsed).toBe(1);
+
+    // Oversized response triggers leaf BYTE_BUDGET_EXHAUSTED -> rollback leaves stock & balances identical
+    const oversized = await gk.evaluateAndExecute({
+      mode: 'warrant-gatekeeper',
+      proposal: {
+        caller_id: 'counter-leaf',
+        action: 'release_stock',
+        resource: 'records/stock-rice-bay2',
+        quantity: 1,
+      },
+      warrantChain: [rootSlip, subLeadSlip, leafSlip],
+      execute: () => {
+        stock -= 1;
+        return { ok: true, qty: 1, payload: 'B'.repeat(160) };
+      },
+      rollback: () => {
+        stock += 1;
+      },
+    });
+    expect(oversized.allowed).toBe(false);
+    expect(oversized.denial_reason).toBe('BYTE_BUDGET_EXHAUSTED');
+    expect(stock).toBe(417);
+
+    const afterSnapshot = gk.getTreeSnapshot(rootSlip.warrant_id);
+    expect(afterSnapshot?.quantityUsed['records/stock-rice-bay2']).toBe(beforeSnapshot?.quantityUsed['records/stock-rice-bay2']);
+    expect(afterSnapshot?.writesUsed).toBe(beforeSnapshot?.writesUsed);
+    expect(afterSnapshot?.bytesUsed).toBe(beforeSnapshot?.bytesUsed);
+
+    // Attempting 2 more sacks exceeds leaf cap (3 + 2 > 4) even though sub-lead (6) and root (10) still have room
+    const overLeafQty = await gk.evaluateAndExecute({
+      mode: 'warrant-gatekeeper',
+      proposal: {
+        caller_id: 'counter-leaf',
+        action: 'release_stock',
+        resource: 'records/stock-rice-bay2',
+        quantity: 2,
+      },
+      warrantChain: [rootSlip, subLeadSlip, leafSlip],
+      execute: () => {
+        stock -= 2;
+        return { ok: true };
+      },
+    });
+    expect(overLeafQty.allowed).toBe(false);
+    expect(overLeafQty.denial_reason).toBe('QUANTITY_EXHAUSTED');
+    expect(overLeafQty.message).toContain(leafSlip.warrant_id);
+    expect(stock).toBe(417);
+
+    // Full 3-slip chain verifies offline
+    const verified = await verifyLedgerTrail(gk.exportTrailBundle());
+    expect(verified.valid).toBe(true);
+    expect(verified.checked_slips).toBe(3);
   });
 });

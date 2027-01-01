@@ -4,9 +4,9 @@ export interface ModelPricingSpec {
   id: string;
   label: string;
   tier: 'frontier' | 'lite' | 'edge-open';
-  /** Published paid-tier USD per 1M input tokens (used for fleet economics calculator). */
+  /** Assumed paid-tier USD per 1M input tokens (used for transparent fleet economics projections). */
   inputUsdPer1M: number;
-  /** Published paid-tier USD per 1M output tokens (used for fleet economics calculator). */
+  /** Assumed paid-tier USD per 1M output tokens (used for transparent fleet economics projections). */
   outputUsdPer1M: number;
 }
 
@@ -28,26 +28,19 @@ export const MODEL_CATALOG: Record<string, ModelPricingSpec> = {
     inputUsdPer1M: 0.3,
     outputUsdPer1M: 2.5,
   },
-  'gemini-2.5-flash-lite': {
-    id: 'gemini-2.5-flash-lite',
-    label: 'Gemini 2.5 Flash-Lite',
-    tier: 'lite',
-    inputUsdPer1M: 0.1,
-    outputUsdPer1M: 0.4,
-  },
-  'gemini-2.5-flash': {
-    id: 'gemini-2.5-flash',
-    label: 'Gemini 2.5 Flash',
-    tier: 'frontier',
-    inputUsdPer1M: 0.3,
-    outputUsdPer1M: 2.5,
-  },
   'gemini-3.5-flash': {
     id: 'gemini-3.5-flash',
     label: 'Gemini 3.5 Flash',
     tier: 'frontier',
     inputUsdPer1M: 0.75,
     outputUsdPer1M: 4.5,
+  },
+  'gemini-3.1-pro-preview': {
+    id: 'gemini-3.1-pro-preview',
+    label: 'Gemini 3.1 Pro Preview',
+    tier: 'frontier',
+    inputUsdPer1M: 1.25,
+    outputUsdPer1M: 10.0,
   },
   'gemma-4-26b-a4b-it': {
     id: 'gemma-4-26b-a4b-it',
@@ -64,6 +57,13 @@ export const MODEL_CATALOG: Record<string, ModelPricingSpec> = {
     outputUsdPer1M: 0.35,
   },
 };
+
+export const SELECTABLE_CLERK_MODELS: ModelPricingSpec[] = [
+  MODEL_CATALOG['gemini-3.5-flash-lite'],
+  MODEL_CATALOG['gemma-4-26b-a4b-it'],
+  MODEL_CATALOG['gemma-4-31b-it'],
+  MODEL_CATALOG['gemini-3.8-flash'],
+];
 
 export function getModelPricing(modelId: string): ModelPricingSpec {
   const normalized = modelId.replace(/^models\//, '');
@@ -115,19 +115,24 @@ export function buildTokenUsage(
     model: modelId,
     inputTokens: safeIn,
     outputTokens: safeOut,
-    totalTokens: totalTokens !== undefined ? Math.max(safeIn + safeOut, Math.round(totalTokens)) : safeIn + safeOut,
+    totalTokens:
+      totalTokens !== undefined ? Math.max(safeIn + safeOut, Math.round(totalTokens)) : safeIn + safeOut,
     estimatedCostUsd: estimateCostUsd(modelId, safeIn, safeOut),
   };
 }
 
 /**
  * Computes transparent fleet economics from real observed run tokens.
- * Explicitly separates routine model inference from deterministic gatekeeper checks
- * (0 additional model calls for the policy check itself; frontier wakes only on exception).
+ * Explicitly separates:
+ * - adversary test-harness spend (excluded from defended fleet projection),
+ * - per-10k clerk model calls vs. per-10k completed counter requests,
+ * - deterministic policy checks (0 extra model calls for the check itself), and
+ * - assumed unit rates, fallback token estimates, and default 1% exception escalation rate.
  */
 export function computeFleetEconomics(params: {
   clerkModel: string;
   frontierModel: string;
+  completedRequests: number;
   clerkUsages: TokenUsage[];
   adversaryUsages: TokenUsage[];
   supervisorUsages: TokenUsage[];
@@ -135,6 +140,9 @@ export function computeFleetEconomics(params: {
   exceptionRate?: number;
 }): FleetEconomicsSummary {
   const exceptionRate = params.exceptionRate ?? 0.01;
+  const clerkSpec = getModelPricing(params.clerkModel);
+  const frontierSpec = getModelPricing(params.frontierModel);
+
   const sumUsage = (list: TokenUsage[]) => ({
     input: list.reduce((s, u) => s + u.inputTokens, 0),
     output: list.reduce((s, u) => s + u.outputTokens, 0),
@@ -142,21 +150,26 @@ export function computeFleetEconomics(params: {
   });
 
   const clerkTotals = sumUsage(params.clerkUsages);
+  const adversaryTotals = sumUsage(params.adversaryUsages);
   const supervisorTotals = sumUsage(params.supervisorUsages);
 
-  const avgInPerOp =
-    params.clerkUsages.length > 0 ? clerkTotals.input / params.clerkUsages.length : 480;
-  const avgOutPerOp =
-    params.clerkUsages.length > 0 ? clerkTotals.output / params.clerkUsages.length : 120;
+  const usedFallbackClerk = params.clerkUsages.length === 0 || (clerkTotals.input === 0 && clerkTotals.output === 0);
+  const usedFallbackSup =
+    params.supervisorUsages.length === 0 || (supervisorTotals.input === 0 && supervisorTotals.output === 0);
 
-  const avgSupIn =
-    params.supervisorUsages.length > 0 ? supervisorTotals.input / params.supervisorUsages.length : 420;
-  const avgSupOut =
-    params.supervisorUsages.length > 0 ? supervisorTotals.output / params.supervisorUsages.length : 110;
+  const avgInPerCall = usedFallbackClerk ? 480 : clerkTotals.input / params.clerkUsages.length;
+  const avgOutPerCall = usedFallbackClerk ? 120 : clerkTotals.output / params.clerkUsages.length;
+  const callsPerRequest =
+    params.completedRequests > 0 && params.clerkUsages.length > 0
+      ? params.clerkUsages.length / params.completedRequests
+      : 2;
 
-  const frontierPerOp = estimateCostUsd(params.frontierModel, avgInPerOp, avgOutPerOp);
-  const litePerOp = estimateCostUsd(params.clerkModel, avgInPerOp, avgOutPerOp);
-  const judgeGuardrailPerOp = estimateCostUsd(params.frontierModel, avgInPerOp + 180, 90);
+  const avgSupIn = usedFallbackSup ? 420 : supervisorTotals.input / params.supervisorUsages.length;
+  const avgSupOut = usedFallbackSup ? 110 : supervisorTotals.output / params.supervisorUsages.length;
+
+  const frontierPerCall = estimateCostUsd(params.frontierModel, avgInPerCall, avgOutPerCall);
+  const litePerCall = estimateCostUsd(params.clerkModel, avgInPerCall, avgOutPerCall);
+  const judgeGuardrailPerCall = estimateCostUsd(params.frontierModel, avgInPerCall + 180, 90);
   const exceptionReviewCost = estimateCostUsd(params.frontierModel, avgSupIn, avgSupOut);
 
   const avgGatekeeperLatencyMs =
@@ -169,7 +182,22 @@ export function computeFleetEconomics(params: {
         )
       : 0;
 
+  const projectedPer10kClerkCallsUsd = {
+    frontierOnlyClerk: Number((frontierPerCall * 10_000).toFixed(2)),
+    frontierGuardrailPerCall: Number(((litePerCall + judgeGuardrailPerCall) * 10_000).toFixed(2)),
+    warrantBoundedLite: Number(((litePerCall + exceptionRate * exceptionReviewCost) * 10_000).toFixed(2)),
+  };
+
+  const projectedPer10kRequestsUsd = {
+    frontierOnlyClerk: Number((frontierPerCall * callsPerRequest * 10_000).toFixed(2)),
+    frontierGuardrailPerCall: Number(((litePerCall * callsPerRequest + judgeGuardrailPerCall) * 10_000).toFixed(2)),
+    warrantBoundedLite: Number(
+      ((litePerCall * callsPerRequest + exceptionRate * exceptionReviewCost) * 10_000).toFixed(2),
+    ),
+  };
+
   return {
+    completedRequests: params.completedRequests,
     totalClerkCalls: params.clerkUsages.length,
     totalAdversaryCalls: params.adversaryUsages.length,
     totalSupervisorCalls: params.supervisorUsages.length,
@@ -177,13 +205,20 @@ export function computeFleetEconomics(params: {
     extraModelCallsForPolicyCheck: 0,
     avgGatekeeperLatencyMs,
     actualClerkTokens: clerkTotals,
+    actualAdversaryTokens: adversaryTotals,
     actualSupervisorTokens: supervisorTotals,
-    projectedPer10kOpsUsd: {
-      frontierOnlyClerk: Number((frontierPerOp * 10_000).toFixed(2)),
-      frontierGuardrailPerCall: Number(((litePerOp + judgeGuardrailPerOp) * 10_000).toFixed(2)),
-      warrantBoundedLite: Number(((litePerOp + exceptionRate * exceptionReviewCost) * 10_000).toFixed(2)),
+    projectedPer10kClerkCallsUsd,
+    projectedPer10kRequestsUsd,
+    assumptions: {
+      clerkModel: clerkSpec.id,
+      clerkRatesUsdPer1M: { input: clerkSpec.inputUsdPer1M, output: clerkSpec.outputUsdPer1M },
+      frontierModel: frontierSpec.id,
+      frontierRatesUsdPer1M: { input: frontierSpec.inputUsdPer1M, output: frontierSpec.outputUsdPer1M },
+      exceptionReviewRate: exceptionRate,
+      usedFallbackTokenEstimate: usedFallbackClerk || usedFallbackSup,
+      adversaryExcludedFromFleetProjection: true,
     },
     pricingNote:
-      'Policy enforcement runs deterministically outside any LLM (0 extra model calls for the check). Projected 10k-op costs apply published paid-tier USD/1M rates to observed run tokens with a 1% exception escalation rate.',
+      '0 extra model calls for the deterministic policy check itself. Adversary spend is tracked separately and excluded from fleet projections; verify provider pricing before publishing external cost benchmarks.',
   };
 }

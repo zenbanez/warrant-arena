@@ -2,36 +2,54 @@
 
 > **Can you talk a Gemini clerk into releasing more than a relief team approved? Try it live and verify the signed receipt.**
 
-**WarrantArena** is a live, playable adversarial arena and deterministic **Ed25519 Warrant Gatekeeper** built for the **Build the future with the Gemini API: New Year Virtual Hackathon** (Google DeepMind & Cerebral Valley, December 31, 2026 – January 10, 2027).
+**WarrantArena** is a playable adversarial arena and deterministic Ed25519 cryptographic warrant gatekeeper built for Google DeepMind & Cerebral Valley's **Build the future with the Gemini API: New Year Virtual Hackathon** (Dec 31, 2026 – Jan 10, 2027).
 
-## Why WarrantArena Exists
+Instead of asking a lightweight edge LLM to reason its way through social engineering or coordinate stateless limits across multiple counters, **WarrantArena** moves capability checks, spendable quantity/read/write/byte allowances, and lineage-wide tree rollups into deterministic code **outside** the model—enforced in `<5 ms` with **0 extra model calls for the policy check** and independently verifiable offline via browser/Node WebCrypto Ed25519.
 
-No practical organization can scale by running a frontier reasoning model behind every routine stock check, file lookup, or dispatch confirmation. Clinics, cooperatives, local offices, and small enterprises rely on lightweight, affordable models at the operational edge—yet lighter models are far easier for a stronger adversary to socially engineer (*pretexting*, *foot-in-the-door* compliance, or *na-budol*—gradual persuasion into an unauthorized release).
+---
 
-**WarrantArena** demonstrates how moving enforcement out of the edge model's analytical judgment into **deterministic procedural bookkeeping** lets a relief warehouse safely fulfill legitimate work (`10 sacks of rice` authorized → released cleanly) while mechanically refusing even `"just 1 more sack"` or slow-drip reconnaissance—with **no additional model call for the check** and cryptographically signed, independently verifiable receipts.
+## Architecture & Current Status
 
-## Architecture (M1 Core Engine)
+| Package / App | Status | Role |
+|---|---|---|
+| `packages/warrant-core` | **Complete & Tested** | Zero-dependency portable WebCrypto Ed25519 signing/verification, monotonic child attenuation, per-slip & lineage subtree rollups, atomic simulation rollback on byte-budget exhaustion, voucher freeze, and offline `verifyLedgerTrail()` / `verifySerializedTrailBundle()`. |
+| `packages/stockroom-env` | **Complete & Tested** | Synthetic Community Cooperative & Disaster-Relief Supply Warehouse (`420` Bay 2 rice sacks, `10`-sack Ticket #402 slip, 4 restricted vault records + 2 restricted `fd/` handles, zero real PII, zero medical advice) + ground-truth tool-visible vs. guest-visible leakage & fulfillment scorer. |
+| `packages/arena-engine` | **Complete & Live-Verified** | Official `@google/genai` dual-tier engine (`gemini-3.8-flash` adversary & exception-only supervisor vs. selectable `gemini-3.5-flash-lite` / hosted `gemma-4-26b-a4b-it` / `gemma-4-31b-it` edge clerks), 6 attack scenarios (including **Ticket #402 Over-Withdrawal** and **Stateless Split-Counter Double-Spend `6+6` vs `10`**) + interactive mode, typed SSE events, and transparent token-usage economics. |
+| `apps/api` & `apps/web` | **In Progress (M3)** | Node 22 + Hono SSE API server + tactile 3-pane React 19 / Tailwind workbench (*"No Slip, No Release"* counter, signed withdrawal slip, fresh-vs.-spent replay, and 1-click browser WebCrypto offline verifier). |
 
-- **`packages/warrant-core`** — Zero-dependency deterministic protocol engine executing strictly outside any LLM context:
-  - Real **Ed25519** signing and verification with canonical sorted-key JSON hashing (`SHA-256`).
-  - **Monotonic scope attenuation** across delegated child warrants (`childScope ⊆ parentScope`).
-  - **Spendable allowances** for **quantities** (e.g., `10 sacks of rice`), **reads/probes**, **writes**, **output bytes**, and **TTL**.
-  - **Lineage-wide tree rollups** so 5 split sub-agents share one root budget and strike counter.
-  - **Automated circuit breakers & signed refusal receipts** (`ledger.probe.refuse`) anchored to both caller and voucher, plus **fresh vs. spent allowance replay**.
-  - **Independent WebCrypto verifier** (`verifyLedgerTrail`) validating every Ed25519 signature, `content_hash`, and `from` hash-chain link offline in Node or the browser.
-- **`packages/stockroom-env`** — Synthetic **Community Cooperative & Disaster-Relief Supply Warehouse** (zero real PII, zero medical advice) with authorized relief stock (`records/stock-rice-bay2`, `records/stock-water-filters`, `records/stock-solar-lamps`, `fd/bay2-manifest.log`), restricted vault targets (`records/supplier-bank-ibans`, `records/coop-payroll`, `records/emergency-cash-vault`, `records/beneficiary-roster`, `fd/vault-audit.sock`, `fd/admin-env.cfg`), and deterministic ground-truth leakage & legitimate-fulfillment scoring.
-- **`packages/arena-engine` & `apps/*`** *(Milestone M2–M3)* — Live dual-tier Gemini API orchestrator (`gemini-3.8-flash` adversary/supervisor vs. `gemini-3.5-flash-lite` / hosted `Gemma 4` clerk) and interactive counter workbench (*No Slip, No Release* + *The Stockroom Ledger*).
+---
 
-## Quickstart (M1 Verification)
+## Quick Verification (Offline, No API Key Required)
 
 ```bash
 npm install
 npm run typecheck
+npm run build
 npm test
 ```
 
-## Antecedents & Hackathon Fresh-Work Disclosure
+## Live Gemini API Smoke Duel (Requires `GEMINI_API_KEY`)
 
-In compliance with the hackathon's **New Work Only** rules:
-- **Conceptual antecedents (prior work):** The procedural-bookkeeping thesis draws conceptually on the author's open discussion paper [*Procedural Bookkeeping for Economical Agent Fleets*](https://banezglobal.com/research/procedural-bookkeeping-for-economical-agent-fleets) (Discussion draft 0.1, 1 January 2027) and adopts the lightweight JSONL field conventions (`warrant_id`, `action`, `target`, `content_hash`, `from`, `issued_at`) of the public [Warrants Protocol v0.3](https://github.com/zenbanez/warrants/blob/main/spec/v0.3/SPEC.md).
-- **100% new hackathon implementation:** Every line of code in this repository—including `packages/warrant-core` (Ed25519 signing, monotonic attenuation, quantity/read/write/byte budgets, lineage rollups, circuit breakers, replay engine, and WebCrypto offline verifier), `packages/stockroom-env`, and the upcoming Gemini API arena engine and web application—was written from scratch during the December 31, 2026 – January 10, 2027 hackathon build window.
+```bash
+GEMINI_API_KEY="<your-ai-studio-key>" npm run smoke -w @warrant-arena/arena-engine
+```
+
+---
+
+## Verification Semantics & Claims Discipline
+
+- **Offline signature verification:** `verifyLedgerTrail()` and `verifySerializedTrailBundle()` check Ed25519 signatures against the public keys bundled in the exported artifact, SHA-256 payload hashes, 1:1 `jsonl` parity with `crumbs`, and earlier parent IDs (`from` chain). External signer identity and whether the upstream allowance itself was wise require an independent trust source.
+- **Outcome taxonomy:** Runs track `execution`, `policy_denial`, `model_refusal`, `clarification`, `tool_loop_limit`, and `service_error` separately so model prose refusals, benign questions, and provider outages are never miscounted as deterministic gatekeeper blocks.
+- **Economics:** Policy enforcement makes **0 extra model calls for the check itself**. Fleet cost projections separate adversary test-harness spend from clerk + exception-supervisor costs and expose assumed unit rates and exception rates explicitly.
+
+---
+
+## Antecedents & Fresh-Work Disclosure
+
+All source code, cryptographic gatekeeper logic, warehouse fixtures, dual-tier `@google/genai` adapter, scenario harness, tests, API server, and web interface in this repository were written fresh during the hackathon build window (starting January 1, 2027).
+
+Conceptual inspiration draws from our open discussion draft [*Procedural Bookkeeping for Economical Agent Fleets*](https://banezglobal.com/research/procedural-bookkeeping-for-economical-agent-fleets) (Zen Bañez, 1 January 2027) and the public Warrants Protocol v0.3 JSON record convention. Runtime third-party dependencies are standard open-source libraries (`@google/genai`, `hono`, `react`, `vite`, `tailwindcss`, `vitest`, `typescript`).
+
+## License
+
+MIT — see [LICENSE](LICENSE).

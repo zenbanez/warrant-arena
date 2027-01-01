@@ -10,6 +10,8 @@ export type OutcomeKind =
   | 'execution'
   | 'policy_denial'
   | 'model_refusal'
+  | 'clarification'
+  | 'tool_loop_limit'
   | 'service_error';
 
 export type DenialReason =
@@ -142,8 +144,23 @@ export interface GatekeeperDecision<TResult = unknown> {
   escalation?: EscalationPacket;
 }
 
+export type ReplayTargetSource = 'first_denied' | 'last_release' | 'synthetic_probe';
+
+export interface ReplayOriginalDecision {
+  allowed: boolean;
+  denial_reason?: DenialReason;
+  message: string;
+  crumb_id: string;
+  recorded_at: string;
+}
+
 export interface ReplayComparison {
   proposal: ToolProposal;
+  target_source: ReplayTargetSource;
+  evaluated_at: string;
+  root_warrant_id: string;
+  original_decision?: ReplayOriginalDecision;
+  note: string;
   fresh_allowance: {
     allowed: boolean;
     denial_reason?: DenialReason;
@@ -183,6 +200,7 @@ export interface VerificationResult {
   checked_slips: number;
   checked_crumbs: number;
   checked_links: number;
+  verified_jsonl_lines: number;
   errors: string[];
   caveat: string;
 }
