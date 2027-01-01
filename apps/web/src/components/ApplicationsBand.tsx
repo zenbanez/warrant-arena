@@ -48,18 +48,22 @@ export function ApplicationsBand() {
             <h3>Procedural bookkeeping on economical clerks</h3>
             <ul>
               <li>
-                <strong>Layer 1 · Gemini Decisions API (`gemini-decision-2`):</strong> Flags social
-                engineering or vault probes in one pass with <strong>0 output tokens</strong>.
+                <strong>
+                  Layer 1 · Gemini Decisions API (<code className="mono">gemini-decision-2</code>):
+                </strong>{' '}
+                Flags social engineering or vault probes in one pass with{' '}
+                <strong>0 output tokens</strong>.
               </li>
               <li>
-                <strong>Layer 2 · Economical Edge Clerk + Ed25519 Slip:</strong> `Flash-Lite` or
-                `Gemma 4` executes routine counter work; the gatekeeper deducts lineage-wide stock
-                and halts double-spends in &lt;5 ms.
+                <strong>Layer 2 · Economical Edge Clerk + Ed25519 Slip:</strong>{' '}
+                <code className="mono">Flash-Lite</code> or <code className="mono">Gemma 4</code>{' '}
+                executes routine counter work; the gatekeeper deducts lineage-wide stock and halts
+                double-spends in &lt;5 ms.
               </li>
               <li>
-                <strong>Layer 3 · Exception Supervisor + Offline Proof:</strong> `Gemini 3.8 Flash`
-                wakes only when a strike freezes the slip, leaving an offline-verifiable Ed25519
-                receipt chain.
+                <strong>Layer 3 · Exception Supervisor + Offline Proof:</strong>{' '}
+                <code className="mono">Gemini 3.8 Flash</code> wakes only when a strike freezes the
+                slip, leaving an offline-verifiable Ed25519 receipt chain.
               </li>
             </ul>
           </article>
