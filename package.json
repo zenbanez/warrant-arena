@@ -1,0 +1,22 @@
+{
+  "name": "warrant-arena",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "WarrantArena — Live adversarial arena and Ed25519 cryptographic warrant gatekeeper for economical Gemini/Gemma agent fleets.",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "build": "npm run build -w @warrant-arena/warrant-core && npm run build -w @warrant-arena/stockroom-env",
+    "typecheck": "npm run build -w @warrant-arena/warrant-core && npm run typecheck --workspaces --if-present",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "typescript": "^5.7.2",
+    "vitest": "^3.0.4"
+  }
+}
