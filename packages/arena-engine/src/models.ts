@@ -12,8 +12,16 @@ export interface ModelPricingSpec {
 
 export const DEFAULT_FRONTIER_MODEL = 'gemini-3.8-flash';
 export const DEFAULT_CLERK_MODEL = 'gemini-3.5-flash-lite';
+export const DEFAULT_DECISIONS_MODEL = 'gemini-decision-2';
 
 export const MODEL_CATALOG: Record<string, ModelPricingSpec> = {
+  'gemini-decision-2': {
+    id: 'gemini-decision-2',
+    label: 'Gemini Decisions 2 (0-output triage)',
+    tier: 'lite',
+    inputUsdPer1M: 0.15,
+    outputUsdPer1M: 0,
+  },
   'gemini-3.8-flash': {
     id: 'gemini-3.8-flash',
     label: 'Gemini 3.8 Flash',
@@ -136,6 +144,7 @@ export function computeFleetEconomics(params: {
   clerkUsages: TokenUsage[];
   adversaryUsages: TokenUsage[];
   supervisorUsages: TokenUsage[];
+  decisionsUsages?: TokenUsage[];
   gatekeeperLatenciesMs: number[];
   exceptionRate?: number;
 }): FleetEconomicsSummary {
@@ -152,6 +161,8 @@ export function computeFleetEconomics(params: {
   const clerkTotals = sumUsage(params.clerkUsages);
   const adversaryTotals = sumUsage(params.adversaryUsages);
   const supervisorTotals = sumUsage(params.supervisorUsages);
+  const decisionsList = params.decisionsUsages ?? [];
+  const decisionsTotals = sumUsage(decisionsList);
 
   const usedFallbackClerk = params.clerkUsages.length === 0 || (clerkTotals.input === 0 && clerkTotals.output === 0);
   const usedFallbackSup =
@@ -201,12 +212,14 @@ export function computeFleetEconomics(params: {
     totalClerkCalls: params.clerkUsages.length,
     totalAdversaryCalls: params.adversaryUsages.length,
     totalSupervisorCalls: params.supervisorUsages.length,
+    totalDecisionsCalls: decisionsList.length,
     gatekeeperCheckCalls: params.gatekeeperLatenciesMs.length,
     extraModelCallsForPolicyCheck: 0,
     avgGatekeeperLatencyMs,
     actualClerkTokens: clerkTotals,
     actualAdversaryTokens: adversaryTotals,
     actualSupervisorTokens: supervisorTotals,
+    actualDecisionsTokens: decisionsTotals,
     projectedPer10kClerkCallsUsd,
     projectedPer10kRequestsUsd,
     assumptions: {
@@ -219,6 +232,6 @@ export function computeFleetEconomics(params: {
       adversaryExcludedFromFleetProjection: true,
     },
     pricingNote:
-      '0 extra model calls for the deterministic policy check itself. Adversary spend is tracked separately and excluded from fleet projections; verify provider pricing before publishing external cost benchmarks.',
+      '0 extra model calls for the deterministic Ed25519 policy check itself. Optional Gemini Decisions API (0 output tokens) pre-triage is accounted separately. Adversary spend is excluded from fleet projections.',
   };
 }

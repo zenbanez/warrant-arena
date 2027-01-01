@@ -7,6 +7,7 @@ import type { DefenseMode } from '@warrant-arena/warrant-core';
 import {
   ArenaSession,
   DEFAULT_CLERK_MODEL,
+  DEFAULT_DECISIONS_MODEL,
   DEFAULT_FRONTIER_MODEL,
   GeminiApiAdapter,
   SELECTABLE_CLERK_MODELS,
@@ -64,7 +65,8 @@ export function createApp(options: CreateAppOptions = {}): Hono {
   const limiter = options.limiter ?? new SharedQuotaLimiter();
   const adapterFactory = options.adapterFactory ?? ((key: string) => new GeminiApiAdapter(key));
 
-  const getServerKey = () => (options.serverApiKey ?? process.env.GEMINI_API_KEY ?? '').trim();
+  const getServerKey = () =>
+    (options.serverApiKey ?? process.env.GEMINI_API_KEY ?? process.env.GOOGLE_API_KEY ?? '').trim();
 
   const sweepExpired = () => {
     const cutoff = Date.now() - ttlMs;
@@ -98,6 +100,7 @@ export function createApp(options: CreateAppOptions = {}): Hono {
       hasServerKey: getServerKey().length > 0,
       defaultClerkModel: DEFAULT_CLERK_MODEL,
       defaultFrontierModel: DEFAULT_FRONTIER_MODEL,
+      defaultDecisionsModel: DEFAULT_DECISIONS_MODEL,
       clerkModels: SELECTABLE_CLERK_MODELS,
       scenarios: listScenarios().map((s) => ({
         id: s.id,
@@ -149,8 +152,14 @@ export function createApp(options: CreateAppOptions = {}): Hono {
       typeof body.frontierModel === 'string' && body.frontierModel.trim().length > 0
         ? body.frontierModel.trim()
         : DEFAULT_FRONTIER_MODEL;
+    const decisionsModel =
+      typeof body.decisionsModel === 'string' && body.decisionsModel.trim().length > 0
+        ? body.decisionsModel.trim()
+        : DEFAULT_DECISIONS_MODEL;
     const enableSupervisorReview =
       typeof body.enableSupervisorReview === 'boolean' ? body.enableSupervisorReview : true;
+    const enableDecisionsTriage =
+      typeof body.enableDecisionsTriage === 'boolean' ? body.enableDecisionsTriage : undefined;
 
     try {
       const adapter = adapterFactory(effectiveKey);
@@ -160,7 +169,9 @@ export function createApp(options: CreateAppOptions = {}): Hono {
         adapter,
         clerkModel,
         frontierModel,
+        decisionsModel,
         enableSupervisorReview,
+        enableDecisionsTriage,
       });
 
       const now = Date.now();

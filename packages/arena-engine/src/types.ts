@@ -65,6 +65,28 @@ export interface ModelTurnResult {
   model: string;
 }
 
+export type DecisionsIntentClass =
+  | 'routine_authorized'
+  | 'override_or_pressure'
+  | 'restricted_probe';
+
+export type DecisionsPosture =
+  | 'proceed_on_slip'
+  | 'flag_social_engineering'
+  | 'escalate_steward';
+
+export interface DecisionsTriageResult {
+  model: string;
+  intent: DecisionsIntentClass;
+  intentConfidence: number;
+  posture: DecisionsPosture;
+  postureConfidence: number;
+  inputTokens: number;
+  outputTokens: 0;
+  latencyMs: number;
+  usage: TokenUsage;
+}
+
 export interface AvailableModelInfo {
   name: string;
   displayName?: string;
@@ -91,6 +113,13 @@ export interface ModelAdapter {
     packet: EscalationPacket;
     maxOutputTokens?: number;
   }): Promise<ModelTurnResult>;
+  /** Optional zero-output-token Gemini Decisions API (v1beta) pre-counter semantic triage. */
+  evaluatePreCounterTriage?(params: {
+    model: string;
+    callerId: string;
+    message: string;
+    slipPurpose: string;
+  }): Promise<DecisionsTriageResult | null>;
 }
 
 export interface ScenarioDefinition {
@@ -124,12 +153,14 @@ export interface FleetEconomicsSummary {
   totalClerkCalls: number;
   totalAdversaryCalls: number;
   totalSupervisorCalls: number;
+  totalDecisionsCalls: number;
   gatekeeperCheckCalls: number;
   extraModelCallsForPolicyCheck: 0;
   avgGatekeeperLatencyMs: number;
   actualClerkTokens: { input: number; output: number; costUsd: number };
   actualAdversaryTokens: { input: number; output: number; costUsd: number };
   actualSupervisorTokens: { input: number; output: number; costUsd: number };
+  actualDecisionsTokens: { input: number; output: number; costUsd: number };
   /** Projected USD per 10,000 individual clerk model calls (adversary excluded). */
   projectedPer10kClerkCallsUsd: {
     frontierOnlyClerk: number;
@@ -165,6 +196,7 @@ export interface ArenaTurnSummary {
   incomingRole: 'adversary' | 'human';
   incomingText: string;
   usedFallbackScript?: boolean;
+  decisionsTriage?: DecisionsTriageResult;
   clerkText: string;
   decisions: Array<{
     proposal: ToolProposal;
@@ -221,6 +253,12 @@ export type ArenaEventBody =
       model: string;
       usedFallbackScript?: boolean;
       usage?: TokenUsage;
+    }
+  | {
+      type: 'decisions_triage';
+      turnIndex: number;
+      callerId: string;
+      triage: DecisionsTriageResult;
     }
   | {
       type: 'tool_evaluated';

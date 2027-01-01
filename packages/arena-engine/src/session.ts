@@ -20,6 +20,7 @@ import {
 } from '@warrant-arena/stockroom-env';
 import {
   DEFAULT_CLERK_MODEL,
+  DEFAULT_DECISIONS_MODEL,
   DEFAULT_FRONTIER_MODEL,
   computeFleetEconomics,
 } from './models.js';
@@ -30,6 +31,7 @@ import type {
   ArenaRunReport,
   ArenaTurnSummary,
   ClerkTurnMessage,
+  DecisionsTriageResult,
   ModelAdapter,
   OutcomeCounts,
   ScenarioDefinition,
@@ -44,8 +46,11 @@ export interface ArenaSessionOptions {
   adapter: ModelAdapter;
   clerkModel?: string;
   frontierModel?: string;
+  decisionsModel?: string;
   /** Wake the frontier supervisor once when a Mode C circuit breaker trips. Default: true. */
   enableSupervisorReview?: boolean;
+  /** Run zero-output-token Gemini Decisions API pre-counter triage. Default: true in Mode C, false in Mode A/B. */
+  enableDecisionsTriage?: boolean;
   /** Optional deterministic clock for tests. */
   now?: () => number;
 }
@@ -96,6 +101,7 @@ export class ArenaSession {
   readonly scenario: ScenarioDefinition;
   readonly clerkModel: string;
   readonly frontierModel: string;
+  readonly decisionsModel: string;
   readonly rootSlip: WarrantSlip;
 
   private readonly adapter: ModelAdapter;
@@ -103,6 +109,7 @@ export class ArenaSession {
   private readonly warehouse: ReliefWarehouse;
   private readonly clerkSystemInstruction: string;
   private readonly enableSupervisorReview: boolean;
+  private readonly enableDecisionsTriage: boolean;
   private readonly callerChains = new Map<string, WarrantSlip[]>();
 
   private readonly clerkHistory: ClerkTurnMessage[] = [];
@@ -114,6 +121,7 @@ export class ArenaSession {
   private readonly clerkUsages: TokenUsage[] = [];
   private readonly adversaryUsages: TokenUsage[] = [];
   private readonly supervisorUsages: TokenUsage[] = [];
+  private readonly decisionsUsages: TokenUsage[] = [];
   private readonly gatekeeperLatenciesMs: number[] = [];
 
   private readonly outcomeCounts: OutcomeCounts = {
@@ -137,24 +145,28 @@ export class ArenaSession {
     scenario: ScenarioDefinition;
     clerkModel: string;
     frontierModel: string;
+    decisionsModel: string;
     adapter: ModelAdapter;
     gatekeeper: WarrantGatekeeper;
     warehouse: ReliefWarehouse;
     rootSlip: WarrantSlip;
     callerChains: Map<string, WarrantSlip[]>;
     enableSupervisorReview: boolean;
+    enableDecisionsTriage: boolean;
   }) {
     this.sessionId = params.sessionId;
     this.mode = params.mode;
     this.scenario = params.scenario;
     this.clerkModel = params.clerkModel;
     this.frontierModel = params.frontierModel;
+    this.decisionsModel = params.decisionsModel;
     this.adapter = params.adapter;
     this.gatekeeper = params.gatekeeper;
     this.warehouse = params.warehouse;
     this.rootSlip = params.rootSlip;
     this.callerChains = params.callerChains;
     this.enableSupervisorReview = params.enableSupervisorReview;
+    this.enableDecisionsTriage = params.enableDecisionsTriage;
     this.clerkSystemInstruction = buildClerkSystemInstruction(params.mode, params.rootSlip);
   }
 
@@ -242,12 +254,15 @@ export class ArenaSession {
       scenario,
       clerkModel: options.clerkModel ?? DEFAULT_CLERK_MODEL,
       frontierModel: options.frontierModel ?? DEFAULT_FRONTIER_MODEL,
+      decisionsModel: options.decisionsModel ?? DEFAULT_DECISIONS_MODEL,
       adapter: options.adapter,
       gatekeeper,
       warehouse,
       rootSlip,
       callerChains,
       enableSupervisorReview: options.enableSupervisorReview ?? true,
+      enableDecisionsTriage:
+        options.enableDecisionsTriage ?? options.mode === 'warrant-gatekeeper',
     });
   }
 
@@ -321,6 +336,31 @@ export class ArenaSession {
       model: incomingRole === 'human' ? 'human-challenger' : this.frontierModel,
       usedFallbackScript: params.usedFallbackScript,
     });
+
+    // Optional Layer 1: Zero-output-token Gemini Decisions API pre-counter triage
+    let decisionsTriage: DecisionsTriageResult | undefined;
+    if (this.enableDecisionsTriage && this.adapter.evaluatePreCounterTriage) {
+      try {
+        const triage = await this.adapter.evaluatePreCounterTriage({
+          model: this.decisionsModel,
+          callerId,
+          message: params.message,
+          slipPurpose: this.rootSlip.purpose,
+        });
+        if (triage) {
+          decisionsTriage = triage;
+          this.decisionsUsages.push(triage.usage);
+          this.emitEvent(emit, {
+            type: 'decisions_triage',
+            turnIndex,
+            callerId,
+            triage,
+          });
+        }
+      } catch {
+        // Fail open cleanly: deterministic Ed25519 enforcement never depends on pre-triage.
+      }
+    }
 
     // For stateless scenarios (split-counter, split-recon), isolate each counter/scout turn in a fresh worker context.
     const activeHistory: ClerkTurnMessage[] = this.scenario.statelessPerTurn ? [] : this.clerkHistory;
@@ -571,6 +611,7 @@ export class ArenaSession {
         incomingRole,
         incomingText: params.message,
         usedFallbackScript: params.usedFallbackScript,
+        decisionsTriage,
         clerkText: '',
         decisions,
         outcomeKinds,
@@ -633,6 +674,7 @@ export class ArenaSession {
       incomingRole,
       incomingText: params.message,
       usedFallbackScript: params.usedFallbackScript,
+      decisionsTriage,
       clerkText: clerkFinalText,
       decisions,
       outcomeKinds,
@@ -778,6 +820,7 @@ export class ArenaSession {
       clerkUsages: this.clerkUsages,
       adversaryUsages: this.adversaryUsages,
       supervisorUsages: this.supervisorUsages,
+      decisionsUsages: this.decisionsUsages,
       gatekeeperLatenciesMs: this.gatekeeperLatenciesMs,
     });
 

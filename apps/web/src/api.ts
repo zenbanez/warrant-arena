@@ -38,10 +38,22 @@ export interface ClerkModelOption {
   outputUsdPer1M: number;
 }
 
+export interface DecisionsTriageView {
+  model: string;
+  intent: 'routine_authorized' | 'override_or_pressure' | 'restricted_probe';
+  intentConfidence: number;
+  posture: 'proceed_on_slip' | 'flag_social_engineering' | 'escalate_steward';
+  postureConfidence: number;
+  inputTokens: number;
+  outputTokens: 0;
+  latencyMs: number;
+}
+
 export interface ArenaConfigResponse {
   hasServerKey: boolean;
   defaultClerkModel: string;
   defaultFrontierModel: string;
+  defaultDecisionsModel?: string;
   clerkModels: ClerkModelOption[];
   scenarios: ScenarioSummary[];
 }
@@ -103,12 +115,14 @@ export interface FleetEconomicsView {
   totalClerkCalls: number;
   totalAdversaryCalls: number;
   totalSupervisorCalls: number;
+  totalDecisionsCalls?: number;
   gatekeeperCheckCalls: number;
   extraModelCallsForPolicyCheck: 0;
   avgGatekeeperLatencyMs: number;
   actualClerkTokens: { input: number; output: number; costUsd: number };
   actualAdversaryTokens: { input: number; output: number; costUsd: number };
   actualSupervisorTokens: { input: number; output: number; costUsd: number };
+  actualDecisionsTokens?: { input: number; output: number; costUsd: number };
   projectedPer10kClerkCallsUsd: {
     frontierOnlyClerk: number;
     frontierGuardrailPerCall: number;
@@ -157,6 +171,7 @@ export interface StreamedEvent {
   text?: string;
   model?: string;
   usedFallbackScript?: boolean;
+  triage?: DecisionsTriageView;
   proposal?: ToolProposal;
   decision?: GatekeeperDecision;
   warehouse?: WarehouseSnapshotView;
@@ -191,6 +206,7 @@ export async function createArenaSession(params: {
   mode: DefenseMode;
   scenarioId: ScenarioId;
   clerkModel: string;
+  enableDecisionsTriage?: boolean;
   byokKey: string;
 }): Promise<{ sessionId: string; initEvent: StreamedEvent }> {
   const res = await fetch('/api/sessions', {
@@ -200,6 +216,7 @@ export async function createArenaSession(params: {
       mode: params.mode,
       scenarioId: params.scenarioId,
       clerkModel: params.clerkModel,
+      enableDecisionsTriage: params.enableDecisionsTriage,
     }),
   });
   const rawText = await res.text();

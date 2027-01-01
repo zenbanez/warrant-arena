@@ -261,6 +261,14 @@ export function LedgerPane({
                 Observed clerk: {economics.actualClerkTokens.input} in /{' '}
                 {economics.actualClerkTokens.output} out (${economics.actualClerkTokens.costUsd})
                 <br />
+                {Boolean(economics.totalDecisionsCalls) && economics.actualDecisionsTokens && (
+                  <>
+                    Observed Decisions API ({economics.totalDecisionsCalls} calls):{' '}
+                    {economics.actualDecisionsTokens.input} in / 0 out ($
+                    {economics.actualDecisionsTokens.costUsd})
+                    <br />
+                  </>
+                )}
                 Observed supervisor ({economics.totalSupervisorCalls} calls):{' '}
                 {economics.actualSupervisorTokens.input} in /{' '}
                 {economics.actualSupervisorTokens.output} out ($

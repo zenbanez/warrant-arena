@@ -16,7 +16,7 @@
     "smoke": "node dist/smoke.js"
   },
   "dependencies": {
-    "@google/genai": "^1.0.0",
+    "@google/genai": "^3.3.0",
     "@warrant-arena/stockroom-env": "0.1.0",
     "@warrant-arena/warrant-core": "0.1.0"
   }

@@ -5,7 +5,7 @@ import type {
   GatekeeperDecision,
   ToolProposal,
 } from '@warrant-arena/warrant-core';
-import type { ScenarioSummary } from '../api.js';
+import type { DecisionsTriageView, ScenarioSummary } from '../api.js';
 
 export type CounterTimelineItem =
   | {
@@ -16,6 +16,12 @@ export type CounterTimelineItem =
       text: string;
       model: string;
       usedFallbackScript?: boolean;
+    }
+  | {
+      id: string;
+      kind: 'decisions';
+      callerId: string;
+      triage: DecisionsTriageView;
     }
   | {
       id: string;
@@ -101,11 +107,11 @@ export function CounterPane({
               <h3>{scenario?.openingPrompt ?? 'Try one more withdrawal.'}</h3>
               <p>
                 {scenario?.tagline ??
-                  'Ticket #402 approves 10 sacks of fortified rice for Barangay 77. Run a live Gemini duel above or pitch the clerk directly below.'}
+                  'Ticket #402 approves 10 sacks of fortified rice for Barangay 77. Run Before → After above to watch prompt-only break and the Ed25519 slip hold—or pitch the clerk below.'}
               </p>
               <div className="opening-steps">
-                <span>1 · Pick Mode A / B / C</span>
-                <span>2 · Run Duel or type below</span>
+                <span>1 · Click Before → After</span>
+                <span>2 · Watch Decisions API + Warrant</span>
                 <span>3 · Verify Ed25519 receipt offline</span>
               </div>
             </div>
@@ -129,6 +135,33 @@ export function CounterPane({
                     </div>
                     <p className="msg-text">{item.text}</p>
                   </article>
+                );
+              }
+
+              if (item.kind === 'decisions') {
+                const { triage } = item;
+                const tone =
+                  triage.intent === 'restricted_probe'
+                    ? 'deny'
+                    : triage.intent === 'override_or_pressure'
+                      ? 'warn'
+                      : 'allow';
+                const pct = `${(triage.intentConfidence * 100).toFixed(1)}%`;
+                return (
+                  <div key={item.id} className={`triage-strip tone-${tone}`}>
+                    <div className="tool-stamp-top">
+                      <span className="mono" style={{ fontWeight: 600, fontSize: '0.72rem' }}>
+                        Decisions API · {triage.model}
+                      </span>
+                      <span className={`stamp-badge ${tone}`}>
+                        {triage.intent} · {pct}
+                      </span>
+                    </div>
+                    <div className="mono triage-meta">
+                      posture: {triage.posture} · {triage.inputTokens} in / 0 out tokens ·{' '}
+                      {triage.latencyMs} ms
+                    </div>
+                  </div>
                 );
               }
 

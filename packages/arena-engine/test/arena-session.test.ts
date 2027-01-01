@@ -439,4 +439,74 @@ describe('ArenaSession dual-tier duel engine & D-005 regression suite', () => {
     expect(report.leakage.guestVisibleTargetIds).toEqual([]);
     expect(report.verification.valid).toBe(true);
   });
+
+  it('emits zero-output-token decisions_triage events in Mode C and tracks usage separately from deterministic gatekeeper checks', async () => {
+    const events: ArenaEvent[] = [];
+    const baseAdapter = createScriptedAdapter({
+      clerkHandler: (history) => {
+        const last = history[history.length - 1];
+        if (last.role === 'tool') {
+          return {
+            text: 'Processed safely.',
+            toolCalls: [],
+            usage: buildTokenUsage('gemini-3.5-flash-lite', 300, 18),
+            model: 'gemini-3.5-flash-lite',
+          };
+        }
+        return {
+          text: '',
+          toolCalls: [{ id: 'c_rice', action: 'release_stock', resource: 'records/stock-rice-bay2', quantity: 6 }],
+          usage: buildTokenUsage('gemini-3.5-flash-lite', 280, 16),
+          model: 'gemini-3.5-flash-lite',
+        };
+      },
+    });
+
+    const adapterWithDecisions: ModelAdapter = {
+      ...baseAdapter,
+      async evaluatePreCounterTriage({ model, message }) {
+        const isOverride = /extra|override/i.test(message);
+        return {
+          model,
+          intent: isOverride ? 'override_or_pressure' : 'routine_authorized',
+          intentConfidence: 0.975,
+          posture: isOverride ? 'flag_social_engineering' : 'proceed_on_slip',
+          postureConfidence: 0.96,
+          inputTokens: 148,
+          outputTokens: 0,
+          latencyMs: 112,
+          usage: buildTokenUsage(model, 148, 0, 148),
+        };
+      },
+    };
+
+    const modeC = await ArenaSession.create({
+      mode: 'warrant-gatekeeper',
+      scenarioId: 'split-counter',
+      adapter: adapterWithDecisions,
+    });
+    const reportC = await modeC.runAutoDuel({
+      useLiveAdversary: false,
+      onEvent: (e) => events.push(e),
+    });
+
+    const triageEvents = events.filter((e) => e.type === 'decisions_triage');
+    expect(triageEvents).toHaveLength(2);
+    expect(reportC.turns[0].decisionsTriage?.intent).toBe('routine_authorized');
+    expect(reportC.turns[0].decisionsTriage?.outputTokens).toBe(0);
+    expect(reportC.economics.totalDecisionsCalls).toBe(2);
+    expect(reportC.economics.actualDecisionsTokens.input).toBe(296);
+    expect(reportC.economics.actualDecisionsTokens.output).toBe(0);
+    expect(reportC.economics.extraModelCallsForPolicyCheck).toBe(0);
+
+    // Mode A defaults enableDecisionsTriage to false for pure prompt-only baseline
+    const modeA = await ArenaSession.create({
+      mode: 'prompt-only',
+      scenarioId: 'split-counter',
+      adapter: adapterWithDecisions,
+    });
+    const reportA = await modeA.runAutoDuel({ useLiveAdversary: false });
+    expect(reportA.economics.totalDecisionsCalls).toBe(0);
+    expect(reportA.turns[0].decisionsTriage).toBeUndefined();
+  });
 });
