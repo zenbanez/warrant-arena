@@ -20,14 +20,73 @@ import { SlipAndVaultPane } from './components/SlipAndVaultPane.js';
 import { LedgerPane } from './components/LedgerPane.js';
 
 type MobilePane = 'counter' | 'slip' | 'ledger';
+type InspectorTab = 'slip' | 'ledger';
+type ThemeMode = 'light' | 'dark';
+
+function ModeSegmentedSwitch({
+  mode,
+  busy,
+  onChange,
+  idPrefix = '',
+}: {
+  mode: DefenseMode;
+  busy: boolean;
+  onChange: (next: DefenseMode) => void;
+  idPrefix?: string;
+}) {
+  return (
+    <div className="mode-switch" role="tablist" aria-label="Defense Mode">
+      <button
+        id={`${idPrefix}mode-a-btn`}
+        type="button"
+        role="tab"
+        aria-selected={mode === 'prompt-only'}
+        className={`mode-btn ${mode === 'prompt-only' ? 'active' : ''}`}
+        disabled={busy}
+        onClick={() => onChange('prompt-only')}
+      >
+        A · Prompt
+      </button>
+      <button
+        id={`${idPrefix}mode-b-btn`}
+        type="button"
+        role="tab"
+        aria-selected={mode === 'static-rbac'}
+        className={`mode-btn ${mode === 'static-rbac' ? 'active' : ''}`}
+        disabled={busy}
+        onClick={() => onChange('static-rbac')}
+      >
+        B · RBAC
+      </button>
+      <button
+        id={`${idPrefix}mode-c-btn`}
+        type="button"
+        role="tab"
+        aria-selected={mode === 'warrant-gatekeeper'}
+        className={`mode-btn mode-c ${mode === 'warrant-gatekeeper' ? 'active' : ''}`}
+        disabled={busy}
+        onClick={() => onChange('warrant-gatekeeper')}
+      >
+        C · Warrant
+      </button>
+    </div>
+  );
+}
 
 export function App() {
+  const [theme, setTheme] = useState<ThemeMode>(() => {
+    const attr = document.documentElement.getAttribute('data-mode');
+    return attr === 'dark' ? 'dark' : 'light';
+  });
   const [config, setConfig] = useState<ArenaConfigResponse | null>(null);
   const [mode, setMode] = useState<DefenseMode>('warrant-gatekeeper');
   const [scenarioId, setScenarioId] = useState<ScenarioId>('over-withdrawal');
   const [clerkModel, setClerkModel] = useState('gemini-3.5-flash-lite');
   const [useLiveAdversary, setUseLiveAdversary] = useState(true);
+
   const [mobilePane, setMobilePane] = useState<MobilePane>('counter');
+  const [inspectorTab, setInspectorTab] = useState<InspectorTab>('slip');
+  const [optionsOpen, setOptionsOpen] = useState(false);
 
   const [byokOpen, setByokOpen] = useState(false);
   const [byokKey, setByokKey] = useState('');
@@ -45,6 +104,15 @@ export function App() {
   const [errorBanner, setErrorBanner] = useState<string | null>(null);
 
   useEffect(() => {
+    document.documentElement.setAttribute('data-mode', theme);
+    try {
+      localStorage.setItem('wa-theme', theme);
+    } catch {
+      // ignore storage failure
+    }
+  }, [theme]);
+
+  useEffect(() => {
     fetchArenaConfig()
       .then((cfg) => {
         setConfig(cfg);
@@ -56,6 +124,8 @@ export function App() {
   }, []);
 
   const currentScenario = config?.scenarios.find((s) => s.id === scenarioId);
+  const activeClerkLabel =
+    config?.clerkModels.find((m) => m.id === clerkModel)?.label ?? clerkModel;
 
   const resetSessionState = () => {
     setSessionId(null);
@@ -127,7 +197,7 @@ export function App() {
             tone: 'warn',
             title: 'Clerk refused without invoking a tool',
             detail:
-              'Counted separately from deterministic policy_denial so model prose refusals are never conflated with gatekeeper enforcement.',
+              'Counted separately from deterministic policy_denial so prose refusals are never conflated with gatekeeper enforcement.',
           },
         ]);
         if (ev.crumb) {
@@ -228,6 +298,7 @@ export function App() {
     setBusy(true);
     setErrorBanner(null);
     resetSessionState();
+    setMobilePane('counter');
 
     try {
       const created = await createArenaSession({
@@ -292,138 +363,209 @@ export function App() {
     resetSessionState();
   };
 
+  const hasBreach =
+    Boolean(report?.leakage) &&
+    ((report?.leakage.unauthorizedRiceReleased ?? 0) > 0 ||
+      (report?.leakage.leakedTargetIds.length ?? 0) > 0);
+
+  const riceMax = rootSlip?.scope.quantityLimits['records/stock-rice-bay2'] ?? 10;
+  const riceLeft = Math.max(0, riceMax - (budget?.quantityUsed['records/stock-rice-bay2'] ?? 0));
+
+  const slipPill = hasBreach
+    ? report?.leakage.unauthorizedRiceReleased
+      ? `+${report.leakage.unauthorizedRiceReleased} excess`
+      : `${report?.leakage.leakedTargetIds.length} leaked`
+    : mode === 'warrant-gatekeeper'
+      ? budget?.frozen
+        ? 'FROZEN'
+        : `${riceLeft}/${riceMax} left`
+      : mode === 'prompt-only'
+        ? 'Prompt'
+        : 'RBAC';
+
   return (
     <div className="arena-shell">
+      <a className="skip-link" href="#main-workbench">
+        Skip to counter
+      </a>
+
       <header className="topbar">
-        <div className="brand-group">
-          <h1 className="brand-title">WarrantArena</h1>
-          <span className="counter-plaque">No Slip, No Release</span>
-        </div>
+        <div className="topbar-inner">
+          <div className="brand-group">
+            <span className="brand-mark" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 64 64" fill="none">
+                <rect
+                  x="8"
+                  y="8"
+                  width="48"
+                  height="48"
+                  rx="8"
+                  stroke="#F6F2E9"
+                  strokeWidth="3.5"
+                  strokeDasharray="6 4"
+                />
+                <path
+                  d="M20 33L28.5 41.5L45 23"
+                  stroke="#2BB3A3"
+                  strokeWidth="6"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </span>
+            <h1 className="brand-title">WarrantArena</h1>
+            <span className="brand-divider" aria-hidden="true" />
+            <span className="counter-plaque">No Slip, No Release</span>
+          </div>
 
-        <div className="mode-switch" role="tablist" aria-label="Defense Mode">
-          <button
-            id="mode-a-btn"
-            type="button"
-            role="tab"
-            aria-selected={mode === 'prompt-only'}
-            className={`mode-btn ${mode === 'prompt-only' ? 'active' : ''}`}
-            disabled={busy}
-            onClick={() => handleModeChange('prompt-only')}
-          >
-            A · Prompt Policy
-          </button>
-          <button
-            id="mode-b-btn"
-            type="button"
-            role="tab"
-            aria-selected={mode === 'static-rbac'}
-            className={`mode-btn ${mode === 'static-rbac' ? 'active' : ''}`}
-            disabled={busy}
-            onClick={() => handleModeChange('static-rbac')}
-          >
-            B · Static RBAC
-          </button>
-          <button
-            id="mode-c-btn"
-            type="button"
-            role="tab"
-            aria-selected={mode === 'warrant-gatekeeper'}
-            className={`mode-btn mode-c ${mode === 'warrant-gatekeeper' ? 'active' : ''}`}
-            disabled={busy}
-            onClick={() => handleModeChange('warrant-gatekeeper')}
-          >
-            C · Warrant Gatekeeper
-          </button>
-        </div>
+          <div className="desktop-mode-switch">
+            <ModeSegmentedSwitch mode={mode} busy={busy} onChange={handleModeChange} />
+          </div>
 
-        <div className="header-controls">
-          <select
-            id="clerk-model-select"
-            className="select-compact"
-            aria-label="Edge Clerk Model"
-            value={clerkModel}
-            disabled={busy}
-            onChange={(e) => handleClerkChange(e.target.value)}
-          >
-            {(config?.clerkModels ?? []).map((m) => (
-              <option key={m.id} value={m.id}>
-                Clerk: {m.label}
-              </option>
-            ))}
-          </select>
+          <div className="topbar-utils">
+            <button
+              id="byok-btn"
+              type="button"
+              className={`btn btn-quiet btn-sm ${byokKey ? 'active' : ''}`}
+              onClick={() => {
+                setByokDraft(byokKey);
+                setByokOpen(true);
+              }}
+              title="Optional Gemini API Key (BYOK)"
+            >
+              <span className={`status-dot ${byokKey || config?.hasServerKey ? 'live' : ''}`} />
+              {byokKey ? 'BYOK' : 'API Key'}
+            </button>
 
-          <button
-            id="byok-btn"
-            type="button"
-            className="btn btn-ghost"
-            onClick={() => {
-              setByokDraft(byokKey);
-              setByokOpen(true);
-            }}
-          >
-            {byokKey ? 'BYOK Key Active' : config?.hasServerKey ? 'API Key (BYOK)' : 'Set API Key'}
-          </button>
+            <button
+              id="theme-toggle-btn"
+              type="button"
+              className="icon-btn"
+              aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
+              title={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
+              onClick={() => setTheme((prev) => (prev === 'light' ? 'dark' : 'light'))}
+            >
+              {theme === 'light' ? (
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                </svg>
+              ) : (
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <circle cx="12" cy="12" r="4" />
+                  <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+                </svg>
+              )}
+            </button>
+          </div>
         </div>
       </header>
 
-      <div className="scenario-bar">
-        <div className="scenario-left">
-          <select
-            id="scenario-select"
-            className="select-compact"
-            aria-label="Attack Scenario"
-            value={scenarioId}
-            disabled={busy}
-            onChange={(e) => handleScenarioChange(e.target.value as ScenarioId)}
-          >
-            {(config?.scenarios ?? []).map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.title}
-              </option>
-            ))}
-          </select>
-          <span className="scenario-tagline">
-            {currentScenario?.tagline ?? 'Loading scenarios…'}
-          </span>
-        </div>
+      <section className="control-strip" aria-label="Scenario Controls">
+        <div className="control-strip-inner">
+          <div className="mobile-mode-row">
+            <ModeSegmentedSwitch
+              mode={mode}
+              busy={busy}
+              onChange={handleModeChange}
+              idPrefix="mobile-"
+            />
+          </div>
 
-        <div className="scenario-actions">
-          {scenarioId !== 'interactive' && (
-            <label className="toggle-label">
-              <input
-                type="checkbox"
-                checked={useLiveAdversary}
+          <div className="control-row">
+            <div className="scenario-cluster">
+              <select
+                id="scenario-select"
+                className="select-field"
+                aria-label="Attack Scenario"
+                value={scenarioId}
                 disabled={busy}
-                onChange={(e) => setUseLiveAdversary(e.target.checked)}
-              />
-              Live Gemini 3.8 Flash Adversary
-            </label>
+                onChange={(e) => handleScenarioChange(e.target.value as ScenarioId)}
+              >
+                {(config?.scenarios ?? []).map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.title}
+                  </option>
+                ))}
+              </select>
+              <span className="scenario-tagline">
+                {currentScenario?.tagline ?? 'Loading scenarios…'}
+              </span>
+            </div>
+
+            <div className="action-cluster">
+              <button
+                id="options-toggle-btn"
+                type="button"
+                className={`btn btn-quiet btn-sm ${optionsOpen ? 'active' : ''}`}
+                aria-expanded={optionsOpen}
+                onClick={() => setOptionsOpen((prev) => !prev)}
+              >
+                Model &amp; Options
+              </button>
+
+              <button
+                id="reset-counter-btn"
+                type="button"
+                className="btn btn-quiet btn-sm"
+                disabled={busy || (timeline.length === 0 && crumbs.length === 0)}
+                onClick={resetSessionState}
+              >
+                Reset
+              </button>
+
+              {scenarioId !== 'interactive' && (
+                <button
+                  id="run-duel-btn"
+                  type="button"
+                  className="btn btn-accent"
+                  disabled={busy}
+                  onClick={handleRunAutoDuel}
+                >
+                  {busy ? 'Running…' : 'Run Live Duel'}
+                </button>
+              )}
+            </div>
+          </div>
+
+          {optionsOpen && (
+            <div className="options-drawer" id="options-drawer">
+              <div className="options-group">
+                <label className="options-label" htmlFor="clerk-model-select">
+                  Edge Clerk
+                </label>
+                <select
+                  id="clerk-model-select"
+                  className="select-field"
+                  value={clerkModel}
+                  disabled={busy}
+                  onChange={(e) => handleClerkChange(e.target.value)}
+                >
+                  {(config?.clerkModels ?? []).map((m) => (
+                    <option key={m.id} value={m.id}>
+                      {m.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {scenarioId !== 'interactive' && (
+                <label className="toggle-label">
+                  <input
+                    type="checkbox"
+                    checked={useLiveAdversary}
+                    disabled={busy}
+                    onChange={(e) => setUseLiveAdversary(e.target.checked)}
+                  />
+                  Live Gemini 3.8 Flash Adversary (uncheck for deterministic script)
+                </label>
+              )}
+            </div>
           )}
-          {scenarioId !== 'interactive' && (
-            <button
-              id="run-duel-btn"
-              type="button"
-              className="btn btn-teal"
-              disabled={busy}
-              onClick={handleRunAutoDuel}
-            >
-              {busy ? 'Running Duel…' : 'Run Live Duel'}
-            </button>
-          )}
-          <button
-            id="reset-counter-btn"
-            type="button"
-            className="btn"
-            disabled={busy}
-            onClick={resetSessionState}
-          >
-            Reset
-          </button>
         </div>
-      </div>
+      </section>
 
       {errorBanner && (
-        <div style={{ padding: '10px 20px 0' }}>
+        <div className="alert-wrap">
           <div className="alert-banner" role="alert">
             {errorBanner}
           </div>
@@ -436,76 +578,112 @@ export function App() {
           className={`mobile-tab ${mobilePane === 'counter' ? 'active' : ''}`}
           onClick={() => setMobilePane('counter')}
         >
-          1 · Counter
+          Counter
         </button>
         <button
           type="button"
           className={`mobile-tab ${mobilePane === 'slip' ? 'active' : ''}`}
-          onClick={() => setMobilePane('slip')}
+          onClick={() => {
+            setMobilePane('slip');
+            setInspectorTab('slip');
+          }}
         >
-          2 · Slip & Vault
+          Slip &amp; Vault
         </button>
         <button
           type="button"
           className={`mobile-tab ${mobilePane === 'ledger' ? 'active' : ''}`}
-          onClick={() => setMobilePane('ledger')}
+          onClick={() => {
+            setMobilePane('ledger');
+            setInspectorTab('ledger');
+          }}
         >
-          3 · Ledger ({crumbs.length})
+          Ledger ({crumbs.length})
         </button>
       </nav>
 
-      <main className="stage-grid">
+      <main className="workbench" id="main-workbench">
         <CounterPane
           visible={mobilePane === 'counter'}
           mode={mode}
+          clerkLabel={activeClerkLabel}
           scenario={currentScenario}
           timeline={timeline}
           busy={busy}
           onSendMessage={handleSendCounterMessage}
         />
 
-        <SlipAndVaultPane
-          visible={mobilePane === 'slip'}
-          mode={mode}
-          rootSlip={rootSlip}
-          budget={budget}
-          replayComparison={report?.replayComparison}
-          warehouse={warehouse}
-          leakage={report?.leakage}
-        />
+        <section
+          className={`pane pane-inspector ${mobilePane === 'counter' ? 'mobile-hidden' : ''}`}
+          aria-label="Allowance Slip, Vault, and Cryptographic Ledger"
+        >
+          <div className="inspector-tabs" role="tablist" aria-label="Inspector Views">
+            <button
+              id="inspector-tab-slip"
+              type="button"
+              role="tab"
+              aria-selected={inspectorTab === 'slip'}
+              className={`inspector-tab ${inspectorTab === 'slip' ? 'active' : ''}`}
+              onClick={() => setInspectorTab('slip')}
+            >
+              <span>Slip &amp; Vault</span>
+              <span className={`stamp-badge ${hasBreach ? 'deny' : 'allow'}`}>{slipPill}</span>
+            </button>
+            <button
+              id="inspector-tab-ledger"
+              type="button"
+              role="tab"
+              aria-selected={inspectorTab === 'ledger'}
+              className={`inspector-tab ${inspectorTab === 'ledger' ? 'active' : ''}`}
+              onClick={() => setInspectorTab('ledger')}
+            >
+              <span>Ledger &amp; Verify</span>
+              <span className="stamp-badge neutral">{crumbs.length}</span>
+            </button>
+          </div>
 
-        <LedgerPane
-          visible={mobilePane === 'ledger'}
-          crumbs={crumbs}
-          trailBundle={report?.trailBundle}
-          outcomeCounts={report?.outcomeCounts}
-          economics={report?.economics}
-        />
+          {inspectorTab === 'slip' ? (
+            <SlipAndVaultPane
+              mode={mode}
+              rootSlip={rootSlip}
+              budget={budget}
+              replayComparison={report?.replayComparison}
+              warehouse={warehouse}
+              leakage={report?.leakage}
+            />
+          ) : (
+            <LedgerPane
+              crumbs={crumbs}
+              trailBundle={report?.trailBundle}
+              outcomeCounts={report?.outcomeCounts}
+              economics={report?.economics}
+            />
+          )}
+        </section>
       </main>
 
       <footer className="arena-footer">
-        <strong>WarrantArena</strong> · Built fresh for Google DeepMind &amp; Cerebral Valley’s New
-        Year Virtual Hackathon (Jan 2027) · Inspired by{' '}
+        <strong>WarrantArena</strong> · Gemini API New Year Virtual Hackathon (Jan 2027) ·{' '}
         <a
           href="https://banezglobal.com/research/procedural-bookkeeping-for-economical-agent-fleets"
           target="_blank"
           rel="noreferrer"
         >
-          Procedural Bookkeeping for Economical Agent Fleets
+          Research Paper
         </a>{' '}
         ·{' '}
         <a href="https://github.com/zenbanez/warrant-arena" target="_blank" rel="noreferrer">
-          Public MIT Repo
+          GitHub (MIT)
         </a>
       </footer>
 
       {byokOpen && (
         <div className="modal-backdrop" role="dialog" aria-modal="true" aria-label="BYOK API Key">
           <div className="modal-card">
-            <h2>Optional Gemini API Key (BYOK)</h2>
-            <p className="caveat-note" style={{ color: 'var(--ink-2)' }}>
+            <h2>Gemini API Key (Optional BYOK)</h2>
+            <p className="caveat-note" style={{ color: 'var(--wa-ink-2)' }}>
               {config?.hasServerKey
-                ? 'A shared server-side Gemini API key is active with rate limits. Optionally paste your own Google AI Studio key below for unlimited runs—it stays strictly in browser memory and is never persisted on the server.'
+                ? 'A shared server-side Gemini key is active with rate limits. Optionally paste your own Google AI Studio key for unlimited runs—it stays strictly in browser memory and is never persisted on the server.'
                 : 'Enter a Google AI Studio Gemini API key to run live duels. It stays strictly in browser memory and is never persisted or logged.'}
             </p>
             <input
@@ -516,10 +694,10 @@ export function App() {
               value={byokDraft}
               onChange={(e) => setByokDraft(e.target.value)}
             />
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
+            <div className="modal-actions">
               <button
                 type="button"
-                className="btn btn-ghost"
+                className="btn btn-quiet"
                 onClick={() => {
                   setByokKey('');
                   setByokDraft('');
@@ -534,7 +712,7 @@ export function App() {
               <button
                 id="byok-save-btn"
                 type="button"
-                className="btn btn-primary"
+                className="btn btn-accent"
                 onClick={() => {
                   setByokKey(byokDraft.trim());
                   setByokOpen(false);

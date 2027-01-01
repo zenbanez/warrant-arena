@@ -1,0 +1,26 @@
+# Exclude VCS, secrets, caches, tests, and type/source maps while keeping runtime dist/ and node_modules/
+.git/
+.gitignore
+.firebaserc
+.env
+.env*
+.venv/
+venv/
+__pycache__/
+*.pyc
+.next/cache/
+node_modules/.cache/
+.cache/
+.turbo/
+coverage/
+*.map
+*.d.ts
+*.tsbuildinfo
+vitest.config.ts
+packages/*/test/
+apps/*/test/
+apps/web/src/
+packages/*/src/
+apps/api/src/
+README.md
+LICENSE

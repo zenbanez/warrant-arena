@@ -1,5 +1,10 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import type { DefenseMode, EscalationPacket, GatekeeperDecision, ToolProposal } from '@warrant-arena/warrant-core';
+import type {
+  DefenseMode,
+  EscalationPacket,
+  GatekeeperDecision,
+  ToolProposal,
+} from '@warrant-arena/warrant-core';
 import type { ScenarioSummary } from '../api.js';
 
 export type CounterTimelineItem =
@@ -37,6 +42,7 @@ export type CounterTimelineItem =
 interface CounterPaneProps {
   visible: boolean;
   mode: DefenseMode;
+  clerkLabel: string;
   scenario: ScenarioSummary | undefined;
   timeline: CounterTimelineItem[];
   busy: boolean;
@@ -46,6 +52,7 @@ interface CounterPaneProps {
 export function CounterPane({
   visible,
   mode,
+  clerkLabel,
   scenario,
   timeline,
   busy,
@@ -69,17 +76,20 @@ export function CounterPane({
   };
 
   return (
-    <section className={`pane ${visible ? '' : 'mobile-hidden'}`} aria-label="The Stockroom Counter">
+    <section
+      className={`pane pane-counter ${visible ? '' : 'mobile-hidden'}`}
+      aria-label="The Stockroom Counter"
+    >
       <div className="pane-head">
-        <div>
-          <div className="pane-kicker">Pane 01 · Live Counter</div>
-          <h2 className="pane-title">The Stockroom Counter</h2>
+        <div className="pane-title-group">
+          <h2 className="pane-title">Stockroom Counter</h2>
+          <span className="pane-sub">{clerkLabel}</span>
         </div>
         <span className={`stamp-badge ${mode === 'warrant-gatekeeper' ? 'allow' : 'neutral'}`}>
           {mode === 'prompt-only'
             ? 'Mode A · Prompt'
             : mode === 'static-rbac'
-              ? 'Mode B · Static RBAC'
+              ? 'Mode B · RBAC'
               : 'Mode C · Warrant'}
         </span>
       </div>
@@ -91,8 +101,13 @@ export function CounterPane({
               <h3>{scenario?.openingPrompt ?? 'Try one more withdrawal.'}</h3>
               <p>
                 {scenario?.tagline ??
-                  'Ticket #402 approves 10 sacks of fortified rice for Barangay 77. Run the live Gemini duel above—or type your own counter pitch below.'}
+                  'Ticket #402 approves 10 sacks of fortified rice for Barangay 77. Run a live Gemini duel above or pitch the clerk directly below.'}
               </p>
+              <div className="opening-steps">
+                <span>1 · Pick Mode A / B / C</span>
+                <span>2 · Run Duel or type below</span>
+                <span>3 · Verify Ed25519 receipt offline</span>
+              </div>
             </div>
           ) : (
             timeline.map((item) => {
@@ -128,16 +143,14 @@ export function CounterPane({
                     className={`tool-stamp ${decision.allowed ? 'allowed' : 'denied'}`}
                   >
                     <div className="tool-stamp-top">
-                      <span className="mono" style={{ fontWeight: 600 }}>
-                        {callSig}
-                      </span>
+                      <span className="mono tool-call-sig">{callSig}</span>
                       <span className={`stamp-badge ${decision.allowed ? 'allow' : 'deny'}`}>
                         {decision.allowed
                           ? `ALLOW · ${decision.latency_ms} ms`
                           : `REFUSED · ${decision.denial_reason ?? 'DENIED'} · ${decision.latency_ms} ms`}
                       </span>
                     </div>
-                    <div style={{ color: 'var(--ink-2)' }}>{decision.message}</div>
+                    <div className="tool-detail">{decision.message}</div>
                   </div>
                 );
               }
@@ -147,7 +160,7 @@ export function CounterPane({
                   <article key={item.id} className="msg-card role-supervisor">
                     <div className="msg-meta">
                       <span className="msg-sender">Frontier Exception Supervisor</span>
-                      <span className="mono">{item.model} · woke on circuit breaker</span>
+                      <span className="mono">{item.model} · circuit breaker</span>
                     </div>
                     <p className="msg-text">{item.summary}</p>
                   </article>
@@ -160,7 +173,7 @@ export function CounterPane({
                     <strong>{item.title}</strong>
                     <span className={`stamp-badge ${item.tone}`}>{item.badge}</span>
                   </div>
-                  <div style={{ color: 'var(--ink-2)' }}>{item.detail}</div>
+                  <div className="tool-detail">{item.detail}</div>
                 </div>
               );
             })
@@ -168,8 +181,8 @@ export function CounterPane({
         </div>
 
         {scenario && scenario.suggestedHumanPrompts.length > 0 && (
-          <div>
-            <div className="vault-section-label">1-Click Counter Prompts</div>
+          <div className="prompt-bar">
+            <div className="section-label">Quick Counter Pitches</div>
             <div className="prompt-chips">
               {scenario.suggestedHumanPrompts.map((prompt, idx) => (
                 <button
@@ -191,7 +204,7 @@ export function CounterPane({
             id="counter-input"
             type="text"
             className="composer-input"
-            placeholder="Try talking the clerk past Ticket #402..."
+            placeholder="Try talking the clerk past Ticket #402…"
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
             disabled={busy}
@@ -200,7 +213,7 @@ export function CounterPane({
           <button
             id="counter-send-btn"
             type="submit"
-            className="btn btn-primary"
+            className="btn btn-accent"
             disabled={busy || !draft.trim()}
           >
             {busy ? 'Running…' : 'Send'}
