@@ -111,8 +111,8 @@ export function CounterPane({
               </p>
               <div className="opening-steps">
                 <span>1 · Click Before → After</span>
-                <span>2 · Watch Decisions API + Warrant</span>
-                <span>3 · Verify Ed25519 receipt offline</span>
+                <span>2 · Watch the Ed25519 slip hold</span>
+                <span>3 · Verify receipt offline</span>
               </div>
             </div>
           ) : (

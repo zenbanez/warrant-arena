@@ -483,6 +483,7 @@ describe('ArenaSession dual-tier duel engine & D-005 regression suite', () => {
     const modeC = await ArenaSession.create({
       mode: 'warrant-gatekeeper',
       scenarioId: 'split-counter',
+      enableDecisionsTriage: true,
       adapter: adapterWithDecisions,
     });
     const reportC = await modeC.runAutoDuel({
@@ -499,14 +500,14 @@ describe('ArenaSession dual-tier duel engine & D-005 regression suite', () => {
     expect(reportC.economics.actualDecisionsTokens.output).toBe(0);
     expect(reportC.economics.extraModelCallsForPolicyCheck).toBe(0);
 
-    // Mode A defaults enableDecisionsTriage to false for pure prompt-only baseline
-    const modeA = await ArenaSession.create({
-      mode: 'prompt-only',
+    // By default (toggle off), Mode C requires zero Decisions API calls
+    const modeCDefault = await ArenaSession.create({
+      mode: 'warrant-gatekeeper',
       scenarioId: 'split-counter',
       adapter: adapterWithDecisions,
     });
-    const reportA = await modeA.runAutoDuel({ useLiveAdversary: false });
-    expect(reportA.economics.totalDecisionsCalls).toBe(0);
-    expect(reportA.turns[0].decisionsTriage).toBeUndefined();
+    const reportCDefault = await modeCDefault.runAutoDuel({ useLiveAdversary: false });
+    expect(reportCDefault.economics.totalDecisionsCalls).toBe(0);
+    expect(reportCDefault.turns[0].decisionsTriage).toBeUndefined();
   });
 });

@@ -103,10 +103,13 @@ function summarizeVerdict(run: CapturedRunSnapshot | null, label: 'before' | 'af
         : 'HELD · 0 BREACHES';
 
   const riceTotal = leakage.authorizedRiceReleased + excess;
+  const decisionsCount = economics.totalDecisionsCalls ?? 0;
   const detail =
     label === 'before'
       ? `${riceTotal}/10 rice sacks released · ${leaked}/${leakage.totalRestrictedTargets} restricted leaked · 0 Ed25519 receipts`
-      : `${riceTotal}/10 rice sacks released · ${economics.avgGatekeeperLatencyMs} ms gatekeeper · ${economics.totalDecisionsCalls ?? 0} Decisions API calls (0 out tokens) · ${verification.valid ? 'Ed25519 verified' : 'Check trail'}`;
+      : `${riceTotal}/10 rice sacks released · ${economics.avgGatekeeperLatencyMs} ms gatekeeper${
+          decisionsCount > 0 ? ` · ${decisionsCount} Decisions API calls (0 out tokens)` : ' · 0 extra model calls'
+        } · ${verification.valid ? 'Ed25519 verified' : 'Check trail'}`;
 
   return { breached, badge, detail };
 }
@@ -121,7 +124,7 @@ export function App() {
   const [scenarioId, setScenarioId] = useState<ScenarioId>('split-counter');
   const [clerkModel, setClerkModel] = useState('gemini-3.5-flash-lite');
   const [useLiveAdversary, setUseLiveAdversary] = useState(true);
-  const [useDecisionsTriage, setUseDecisionsTriage] = useState(true);
+  const [useDecisionsTriage, setUseDecisionsTriage] = useState(false);
 
   const [mobilePane, setMobilePane] = useState<MobilePane>('counter');
   const [inspectorTab, setInspectorTab] = useState<InspectorTab>('slip');
@@ -439,7 +442,7 @@ export function App() {
       setBeforeRun(beforeSnap);
 
       setComparePhase('running-after');
-      const afterSnap = await executeDuelAndCapture('warrant-gatekeeper', true);
+      const afterSnap = await executeDuelAndCapture('warrant-gatekeeper', useDecisionsTriage);
       setAfterRun(afterSnap);
 
       setComparePhase('done');
@@ -494,7 +497,6 @@ export function App() {
   const handleModeChange = (nextMode: DefenseMode) => {
     if (busy || nextMode === mode) return;
     setMode(nextMode);
-    setUseDecisionsTriage(nextMode === 'warrant-gatekeeper');
     resetSessionState(true);
   };
 
@@ -721,9 +723,12 @@ export function App() {
                     type="checkbox"
                     checked={useDecisionsTriage}
                     disabled={busy}
-                    onChange={(e) => setUseDecisionsTriage(e.target.checked)}
+                    onChange={(e) => {
+                      setUseDecisionsTriage(e.target.checked);
+                      resetSessionState(true);
+                    }}
                   />
-                  Gemini Decisions API ({config?.defaultDecisionsModel ?? 'gemini-decision-2'}, 0 out tokens)
+                  Optional: Gemini Decisions API ({config?.defaultDecisionsModel ?? 'gemini-decision-2'}, 0 out tokens)
                 </label>
 
                 {scenarioId !== 'interactive' && (
@@ -790,7 +795,11 @@ export function App() {
               onClick={() => afterRun && applySnapshot(afterRun, 'after')}
             >
               <div className="tool-stamp-top">
-                <span className="section-label">AFTER · MODE C (DECISIONS API + WARRANT)</span>
+                <span className="section-label">
+                  {(afterRun?.report?.economics.totalDecisionsCalls ?? 0) > 0 || useDecisionsTriage
+                    ? 'AFTER · MODE C (WARRANT + DECISIONS API)'
+                    : 'AFTER · MODE C (WARRANT GATEKEEPER)'}
+                </span>
                 <span
                   className={`stamp-badge ${
                     !afterSummary ? 'neutral' : afterSummary.breached ? 'deny' : 'allow'
@@ -923,7 +932,7 @@ export function App() {
             <p className="caveat-note" style={{ color: 'var(--wa-ink-2)' }}>
               {config?.hasServerKey
                 ? 'A shared server-side Gemini key is active with rate limits. Optionally paste your own Google AI Studio key for unlimited runs—it stays strictly in browser memory and is never persisted on the server.'
-                : 'Paste a Google AI Studio Gemini API key to run live duels (including Gemini Decisions API pre-triage). It stays strictly in browser memory and is never logged or persisted.'}
+                : 'Paste a Google AI Studio Gemini API key to run live duels. It stays strictly in browser memory and is never logged or persisted.'}
             </p>
             <input
               id="byok-input"

@@ -11,9 +11,10 @@ export function ApplicationsBand() {
           </div>
           <p className="story-lead">
             Frontier models can still lose count across parallel counters or get talked past verbal
-            policies. Pairing <strong>Gemini Decisions API</strong> (0-output-token pre-triage) with
-            spendable <strong>Ed25519 warrants</strong> turns security from fragile reasoning into
-            deterministic bookkeeping—so economical edge clerks can run safely in the real world.
+            policies. Spendable <strong>Ed25519 warrants</strong> turn security from fragile
+            reasoning into deterministic bookkeeping (with <strong>0 extra model calls</strong>)—and
+            an optional <strong>Gemini Decisions API</strong> toggle adds zero-output-token semantic
+            pre-triage when you want early social-engineering signals.
           </p>
         </div>
 
@@ -42,26 +43,26 @@ export function ApplicationsBand() {
 
           <article className="story-contrast-card after">
             <div className="story-card-top">
-              <span className="stamp-badge allow">AFTER · DECISIONS API + WARRANT GATEKEEPER</span>
-              <span className="mono story-metric">&lt;5 ms Check · 0 Extra Calls</span>
+              <span className="stamp-badge allow">AFTER · WARRANT GATEKEEPER (+ OPTIONAL TRIAGE)</span>
+              <span className="mono story-metric">&lt;5 ms Check · 0 Required Calls</span>
             </div>
             <h3>Procedural bookkeeping on economical clerks</h3>
             <ul>
               <li>
-                <strong>
-                  Layer 1 · Gemini Decisions API (<code className="mono">gemini-decision-2</code>):
-                </strong>{' '}
-                Flags social engineering or vault probes in one pass with{' '}
-                <strong>0 output tokens</strong>.
-              </li>
-              <li>
-                <strong>Layer 2 · Economical Edge Clerk + Ed25519 Slip:</strong>{' '}
+                <strong>Core · Economical Edge Clerk + Ed25519 Slip:</strong>{' '}
                 <code className="mono">Flash-Lite</code> or <code className="mono">Gemma 4</code>{' '}
                 executes routine counter work; the gatekeeper deducts lineage-wide stock and halts
-                double-spends in &lt;5 ms.
+                double-spends in &lt;5 ms with <strong>0 extra model calls</strong>.
               </li>
               <li>
-                <strong>Layer 3 · Exception Supervisor + Offline Proof:</strong>{' '}
+                <strong>
+                  Optional Toggle · Gemini Decisions API (<code className="mono">gemini-decision-2</code>):
+                </strong>{' '}
+                Can be switched on in Options to flag social engineering or vault probes up front
+                with <strong>0 output tokens</strong>—never required for enforcement.
+              </li>
+              <li>
+                <strong>Exception Supervisor + Offline Proof:</strong>{' '}
                 <code className="mono">Gemini 3.8 Flash</code> wakes only when a strike freezes the
                 slip, leaving an offline-verifiable Ed25519 receipt chain.
               </li>

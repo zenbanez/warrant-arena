@@ -261,8 +261,7 @@ export class ArenaSession {
       rootSlip,
       callerChains,
       enableSupervisorReview: options.enableSupervisorReview ?? true,
-      enableDecisionsTriage:
-        options.enableDecisionsTriage ?? options.mode === 'warrant-gatekeeper',
+      enableDecisionsTriage: options.enableDecisionsTriage ?? false,
     });
   }
 
