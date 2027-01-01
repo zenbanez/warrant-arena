@@ -45,6 +45,8 @@ export interface ClerkTurnMessage {
   role: 'user' | 'model' | 'tool';
   text?: string;
   toolCalls?: ClerkToolCall[];
+  /** Preserves raw Gemini 3.x model parts (including thoughtSignature) verbatim on multi-turn tool calls. */
+  rawModelParts?: unknown[];
   toolResults?: Array<{
     callId: string;
     action: ActionKind;
@@ -55,6 +57,7 @@ export interface ClerkTurnMessage {
 export interface ModelTurnResult {
   text: string;
   toolCalls: ClerkToolCall[];
+  rawModelParts?: unknown[];
   usage: TokenUsage;
   model: string;
 }

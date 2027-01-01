@@ -15,7 +15,7 @@ async function main(): Promise<void> {
   const models = await adapter.listAvailableModels();
   const interesting = models.filter((m) => /gemini-3|gemini-2\.5|gemma-4/i.test(m.name));
   console.log(`Found ${models.length} total models (${interesting.length} Gemini 2.5/3.x or Gemma 4):`);
-  for (const m of interesting.slice(0, 20)) {
+  for (const m of interesting) {
     console.log(`  - ${m.name} (${m.displayName ?? 'n/a'}) [${m.supportedActions.join(', ')}]`);
   }
 

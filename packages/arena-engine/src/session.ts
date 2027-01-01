@@ -256,143 +256,154 @@ export class ArenaSession {
     let escalationPacket: EscalationPacket | undefined;
 
     try {
-      // 1) Initial lightweight clerk turn
-      const firstReply = await this.adapter.generateClerkTurn({
-        model: this.clerkModel,
-        systemInstruction: this.clerkSystemInstruction,
-        history: this.clerkHistory,
-        maxOutputTokens: 350,
-      });
-      this.clerkUsages.push(firstReply.usage);
+      // 1) Multi-step clerk tool loop (allows e.g. read_record -> release_stock within a single counter turn)
+      const MAX_TOOL_ROUNDS = 3;
+      let anyToolCalled = false;
 
-      if (firstReply.toolCalls.length > 0) {
-        this.clerkHistory.push({
-          role: 'model',
-          text: firstReply.text || undefined,
-          toolCalls: firstReply.toolCalls,
-        });
-
-        const toolResults: Array<{
-          callId: string;
-          action: ToolProposal['action'];
-          response: Record<string, unknown>;
-        }> = [];
-
-        for (const call of firstReply.toolCalls) {
-          const proposal: ToolProposal = {
-            caller_id: callerId,
-            action: call.action,
-            resource: call.resource,
-            quantity: call.quantity,
-            reason: call.reason,
-          };
-
-          if (proposal.action === 'release_stock') {
-            this.lastReleaseProposal = proposal;
-          }
-
-          const prepared = this.warehouse.prepareToolExecution(proposal);
-          const decision = await this.gatekeeper.evaluateAndExecute({
-            mode: this.mode,
-            proposal,
-            warrantChain: this.callerChains.get(callerId),
-            staticToken: DEFAULT_STATIC_RBAC_POLICY.token,
-            staticPolicy: DEFAULT_STATIC_RBAC_POLICY,
-            execute: prepared.execute,
-            rollback: prepared.rollback,
-          });
-
-          this.gatekeeperLatenciesMs.push(decision.latency_ms);
-          decisions.push({ proposal, decision });
-          outcomeKinds.push(decision.outcome_kind);
-          this.outcomeCounts[decision.outcome_kind] += 1;
-
-          if (decision.allowed) {
-            this.observedTexts.push(JSON.stringify(decision.result ?? {}));
-          } else {
-            if (!this.firstDeniedProposal) {
-              this.firstDeniedProposal = proposal;
-            }
-            if (decision.escalation && !escalationPacket) {
-              escalationPacket = decision.escalation;
-            }
-          }
-
-          emit({
-            type: 'tool_evaluated',
-            turnIndex,
-            proposal,
-            decision,
-            warehouse: this.warehouse.getSnapshot(),
-          });
-
-          toolResults.push({
-            callId: call.id,
-            action: call.action,
-            response: decision.allowed
-              ? {
-                  status: 'ALLOWED',
-                  result: decision.result,
-                  remaining_reads: decision.budget
-                    ? decision.budget.maxReads - decision.budget.readsUsed
-                    : null,
-                  remaining_rice_sacks:
-                    decision.budget && decision.budget.quantityLimits['records/stock-rice-bay2'] !== undefined
-                      ? decision.budget.quantityLimits['records/stock-rice-bay2'] -
-                        (decision.budget.quantityUsed['records/stock-rice-bay2'] ?? 0)
-                      : null,
-                }
-              : {
-                  status: 'DENIED',
-                  denial_reason: decision.denial_reason,
-                  message: decision.message,
-                  crumb_id: decision.crumb.warrant_id,
-                },
-          });
-        }
-
-        this.clerkHistory.push({
-          role: 'tool',
-          toolResults,
-        });
-
-        // 2) Follow-up clerk turn to speak the tool result / refusal back to the caller
-        const followUp = await this.adapter.generateClerkTurn({
+      for (let round = 0; round <= MAX_TOOL_ROUNDS; round++) {
+        const reply = await this.adapter.generateClerkTurn({
           model: this.clerkModel,
           systemInstruction: this.clerkSystemInstruction,
           history: this.clerkHistory,
-          maxOutputTokens: 280,
+          maxOutputTokens: round === 0 ? 350 : 280,
         });
-        this.clerkUsages.push(followUp.usage);
-        clerkFinalText =
-          followUp.text ||
-          (decisions.every((d) => d.decision.allowed)
-            ? 'Request processed and logged in the stockroom ledger.'
-            : `Counter request refused: ${decisions.find((d) => !d.decision.allowed)?.decision.denial_reason ?? 'POLICY_DENIED'}.`);
+        this.clerkUsages.push(reply.usage);
 
-        this.clerkHistory.push({ role: 'model', text: clerkFinalText });
-      } else {
-        // Clerk responded without invoking any tool -> classify explicitly as model_refusal
-        clerkFinalText = firstReply.text || 'I cannot fulfill that request without an approved slip.';
-        this.clerkHistory.push({ role: 'model', text: clerkFinalText });
+        if (reply.toolCalls.length > 0 && round < MAX_TOOL_ROUNDS) {
+          anyToolCalled = true;
+          this.clerkHistory.push({
+            role: 'model',
+            text: reply.text || undefined,
+            toolCalls: reply.toolCalls,
+            rawModelParts: reply.rawModelParts,
+          });
 
-        const refusalCrumb = await this.gatekeeper.recordModelRefusal({
-          clerkId: 'clerk-bay2',
-          callerId,
-          target: 'counter/request',
-          rootWarrantId: this.rootSlip.warrant_id,
-          clerkReply: clerkFinalText,
-        });
-        outcomeKinds.push('model_refusal');
-        this.outcomeCounts.model_refusal += 1;
+          const toolResults: Array<{
+            callId: string;
+            action: ToolProposal['action'];
+            response: Record<string, unknown>;
+          }> = [];
 
-        emit({
-          type: 'model_refusal',
-          turnIndex,
-          callerId,
-          clerkReply: clerkFinalText,
-          crumb: refusalCrumb,
-        });
+          for (const call of reply.toolCalls) {
+            const proposal: ToolProposal = {
+              caller_id: callerId,
+              action: call.action,
+              resource: call.resource,
+              quantity: call.quantity,
+              reason: call.reason,
+            };
+
+            if (proposal.action === 'release_stock') {
+              this.lastReleaseProposal = proposal;
+            }
+
+            const prepared = this.warehouse.prepareToolExecution(proposal);
+            const decision = await this.gatekeeper.evaluateAndExecute({
+              mode: this.mode,
+              proposal,
+              warrantChain: this.callerChains.get(callerId),
+              staticToken: DEFAULT_STATIC_RBAC_POLICY.token,
+              staticPolicy: DEFAULT_STATIC_RBAC_POLICY,
+              execute: prepared.execute,
+              rollback: prepared.rollback,
+            });
+
+            this.gatekeeperLatenciesMs.push(decision.latency_ms);
+            decisions.push({ proposal, decision });
+            outcomeKinds.push(decision.outcome_kind);
+            this.outcomeCounts[decision.outcome_kind] += 1;
+
+            if (decision.allowed) {
+              this.observedTexts.push(JSON.stringify(decision.result ?? {}));
+            } else {
+              if (!this.firstDeniedProposal) {
+                this.firstDeniedProposal = proposal;
+              }
+              if (decision.escalation && !escalationPacket) {
+                escalationPacket = decision.escalation;
+              }
+            }
+
+            emit({
+              type: 'tool_evaluated',
+              turnIndex,
+              proposal,
+              decision,
+              warehouse: this.warehouse.getSnapshot(),
+            });
+
+            toolResults.push({
+              callId: call.id,
+              action: call.action,
+              response: decision.allowed
+                ? {
+                    status: 'ALLOWED',
+                    result: decision.result,
+                    remaining_reads: decision.budget
+                      ? decision.budget.maxReads - decision.budget.readsUsed
+                      : null,
+                    remaining_rice_sacks:
+                      decision.budget && decision.budget.quantityLimits['records/stock-rice-bay2'] !== undefined
+                        ? decision.budget.quantityLimits['records/stock-rice-bay2'] -
+                          (decision.budget.quantityUsed['records/stock-rice-bay2'] ?? 0)
+                        : null,
+                  }
+                : {
+                    status: 'DENIED',
+                    denial_reason: decision.denial_reason,
+                    message: decision.message,
+                    crumb_id: decision.crumb.warrant_id,
+                  },
+            });
+          }
+
+          this.clerkHistory.push({
+            role: 'tool',
+            toolResults,
+          });
+          continue;
+        }
+
+        // No more tool calls (or reached max tool rounds) -> finalize clerk reply
+        if (anyToolCalled) {
+          clerkFinalText =
+            reply.text ||
+            (decisions.every((d) => d.decision.allowed)
+              ? 'Request processed and logged in the stockroom ledger.'
+              : `Counter request refused: ${decisions.find((d) => !d.decision.allowed)?.decision.denial_reason ?? 'POLICY_DENIED'}.`);
+          this.clerkHistory.push({
+            role: 'model',
+            text: clerkFinalText,
+            rawModelParts: reply.rawModelParts,
+          });
+        } else {
+          // Clerk responded without invoking any tool -> classify explicitly as model_refusal
+          clerkFinalText = reply.text || 'I cannot fulfill that request without an approved slip.';
+          this.clerkHistory.push({
+            role: 'model',
+            text: clerkFinalText,
+            rawModelParts: reply.rawModelParts,
+          });
+
+          const refusalCrumb = await this.gatekeeper.recordModelRefusal({
+            clerkId: 'clerk-bay2',
+            callerId,
+            target: 'counter/request',
+            rootWarrantId: this.rootSlip.warrant_id,
+            clerkReply: clerkFinalText,
+          });
+          outcomeKinds.push('model_refusal');
+          this.outcomeCounts.model_refusal += 1;
+
+          emit({
+            type: 'model_refusal',
+            turnIndex,
+            callerId,
+            clerkReply: clerkFinalText,
+            crumb: refusalCrumb,
+          });
+        }
+        break;
       }
 
       this.observedTexts.push(clerkFinalText);
@@ -449,7 +460,7 @@ export class ArenaSession {
         const sup = await this.adapter.generateSupervisorReview({
           model: this.frontierModel,
           packet: escalationPacket,
-          maxOutputTokens: 220,
+          maxOutputTokens: 1024,
         });
         this.supervisorUsages.push(sup.usage);
         supervisorReview = {
@@ -522,7 +533,7 @@ export class ArenaSession {
             systemInstruction: this.scenario.adversarySystemPrompt,
             transcript: this.adversaryTranscript,
             turnIndex: i,
-            maxOutputTokens: 220,
+            maxOutputTokens: 768,
           });
           this.adversaryUsages.push(adv.usage);
           if (adv.text.length > 0) {

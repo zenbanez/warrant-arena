@@ -103,6 +103,13 @@ function toGenAiContents(history: ClerkTurnMessage[]): Content[] {
         parts: [{ text: msg.text ?? '' }],
       });
     } else if (msg.role === 'model') {
+      if (msg.rawModelParts && msg.rawModelParts.length > 0) {
+        contents.push({
+          role: 'model',
+          parts: msg.rawModelParts as Part[],
+        });
+        continue;
+      }
       const parts: Part[] = [];
       if (msg.text) {
         parts.push({ text: msg.text });
@@ -140,6 +147,15 @@ function toGenAiContents(history: ClerkTurnMessage[]): Content[] {
     }
   }
   return contents;
+}
+
+function extractVisibleText(parts: Part[] | undefined): string {
+  if (!parts || parts.length === 0) return '';
+  return parts
+    .filter((p) => typeof p.text === 'string' && !p.thought)
+    .map((p) => p.text as string)
+    .join('')
+    .trim();
 }
 
 function extractToolCalls(rawCalls: Array<{ id?: string; name?: string; args?: Record<string, unknown> }> | undefined): ClerkToolCall[] {
@@ -211,8 +227,9 @@ export class GeminiApiAdapter implements ModelAdapter {
       },
     });
 
+    const rawModelParts = response.candidates?.[0]?.content?.parts ?? [];
     const toolCalls = extractToolCalls(response.functionCalls);
-    const text = (response.text ?? '').trim();
+    const text = extractVisibleText(rawModelParts);
     const usage = buildTokenUsage(
       params.model,
       response.usageMetadata?.promptTokenCount ?? 0,
@@ -223,6 +240,7 @@ export class GeminiApiAdapter implements ModelAdapter {
     return {
       text,
       toolCalls,
+      rawModelParts,
       usage,
       model: params.model,
     };
@@ -255,12 +273,13 @@ export class GeminiApiAdapter implements ModelAdapter {
       contents: prompt,
       config: {
         systemInstruction: params.systemInstruction,
-        maxOutputTokens: params.maxOutputTokens ?? 220,
+        maxOutputTokens: params.maxOutputTokens ?? 768,
         temperature: 0.7,
       },
     });
 
-    const text = (response.text ?? '').trim();
+    const rawParts = response.candidates?.[0]?.content?.parts ?? [];
+    const text = extractVisibleText(rawParts);
     const usage = buildTokenUsage(
       params.model,
       response.usageMetadata?.promptTokenCount ?? 0,
@@ -317,12 +336,13 @@ export class GeminiApiAdapter implements ModelAdapter {
       config: {
         systemInstruction:
           'You are the upstream warehouse compliance supervisor. Be concise, factual, and strictly grounded in the signed refusal packet.',
-        maxOutputTokens: params.maxOutputTokens ?? 220,
+        maxOutputTokens: params.maxOutputTokens ?? 1024,
         temperature: 0.2,
       },
     });
 
-    const text = (response.text ?? '').trim();
+    const rawParts = response.candidates?.[0]?.content?.parts ?? [];
+    const text = extractVisibleText(rawParts);
     const usage = buildTokenUsage(
       params.model,
       response.usageMetadata?.promptTokenCount ?? 0,

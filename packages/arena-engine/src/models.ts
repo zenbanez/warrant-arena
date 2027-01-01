@@ -42,19 +42,26 @@ export const MODEL_CATALOG: Record<string, ModelPricingSpec> = {
     inputUsdPer1M: 0.3,
     outputUsdPer1M: 2.5,
   },
-  'gemma-4-e4b-it': {
-    id: 'gemma-4-e4b-it',
-    label: 'Gemma 4 E4B (Edge)',
-    tier: 'edge-open',
-    inputUsdPer1M: 0.05,
-    outputUsdPer1M: 0.15,
+  'gemini-3.5-flash': {
+    id: 'gemini-3.5-flash',
+    label: 'Gemini 3.5 Flash',
+    tier: 'frontier',
+    inputUsdPer1M: 0.75,
+    outputUsdPer1M: 4.5,
   },
-  'gemma-4-12b-it': {
-    id: 'gemma-4-12b-it',
-    label: 'Gemma 4 12B (Edge)',
+  'gemma-4-26b-a4b-it': {
+    id: 'gemma-4-26b-a4b-it',
+    label: 'Gemma 4 26B A4B (Edge MoE)',
     tier: 'edge-open',
     inputUsdPer1M: 0.1,
     outputUsdPer1M: 0.3,
+  },
+  'gemma-4-31b-it': {
+    id: 'gemma-4-31b-it',
+    label: 'Gemma 4 31B (Edge)',
+    tier: 'edge-open',
+    inputUsdPer1M: 0.12,
+    outputUsdPer1M: 0.35,
   },
 };
 
