@@ -1374,6 +1374,12 @@ a:focus-visible {
     font-size: 0.78rem;
   }
 
+  .pane-title-group {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1px;
+  }
+
   .econ-grid {
     grid-template-columns: 1fr;
   }
