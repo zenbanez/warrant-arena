@@ -1,0 +1,23 @@
+{
+  "name": "@warrant-arena/arena-engine",
+  "version": "0.1.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "smoke": "node dist/smoke.js"
+  },
+  "dependencies": {
+    "@google/genai": "^1.0.0",
+    "@warrant-arena/stockroom-env": "0.1.0",
+    "@warrant-arena/warrant-core": "0.1.0"
+  }
+}

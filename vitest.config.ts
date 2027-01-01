@@ -9,6 +9,7 @@ export default defineConfig({
     alias: {
       '@warrant-arena/warrant-core': resolve(rootDir, 'packages/warrant-core/src/index.ts'),
       '@warrant-arena/stockroom-env': resolve(rootDir, 'packages/stockroom-env/src/index.ts'),
+      '@warrant-arena/arena-engine': resolve(rootDir, 'packages/arena-engine/src/index.ts'),
     },
   },
   test: {
