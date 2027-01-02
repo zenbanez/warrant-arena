@@ -1,4 +1,4 @@
-import { useRef, useState, type ChangeEvent } from 'react';
+import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import {
   renderCrumbsToJsonl,
   verifyLedgerTrail,
@@ -37,12 +37,53 @@ export function LedgerPane({
   const [verifying, setVerifying] = useState(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
+  useEffect(() => {
+    setVerifyResult(null);
+  }, [trailBundle]);
+
   const handleVerifyOffline = async () => {
     if (!trailBundle) return;
     setVerifying(true);
     try {
       const res = await verifyLedgerTrail(trailBundle);
       setVerifySourceLabel('Current session trail (WebCrypto Ed25519 in browser)');
+      setVerifyResult(res);
+    } finally {
+      setVerifying(false);
+    }
+  };
+
+  const handleTamperAndVerify = async () => {
+    if (!trailBundle) return;
+    setVerifying(true);
+    try {
+      const tampered = JSON.parse(JSON.stringify(trailBundle)) as ExportedTrailBundle;
+      let tamperDescription = 'Simulated tamper on an in-memory copy (original untouched)';
+
+      if (tampered.crumbs.length > 0) {
+        let targetIdx = tampered.crumbs.length - 1;
+        for (let i = tampered.crumbs.length - 1; i >= 0; i--) {
+          if (tampered.crumbs[i].outcome_kind === 'policy_denial') {
+            targetIdx = i;
+            break;
+          }
+        }
+        const crumb = tampered.crumbs[targetIdx];
+        if (crumb.decision === 'DENY') {
+          crumb.decision = 'ALLOW';
+          tamperDescription = `Simulated tamper: flipped receipt W${targetIdx + 1} decision "DENY" → "ALLOW" (original untouched)`;
+        } else {
+          crumb.target = `${crumb.target}!`;
+          tamperDescription = `Simulated tamper: altered receipt W${targetIdx + 1} target by 1 byte (original untouched)`;
+        }
+      } else if (tampered.slips.length > 0) {
+        tampered.slips[0].purpose = `${tampered.slips[0].purpose}!`;
+        tamperDescription =
+          'Simulated tamper: altered slip purpose by 1 byte (original untouched)';
+      }
+
+      const res = await verifyLedgerTrail(tampered);
+      setVerifySourceLabel(tamperDescription);
       setVerifyResult(res);
     } finally {
       setVerifying(false);
@@ -101,6 +142,16 @@ export function LedgerPane({
             onClick={handleVerifyOffline}
           >
             {verifying ? 'Verifying…' : 'Verify Signatures Offline'}
+          </button>
+          <button
+            id="tamper-verify-btn"
+            type="button"
+            className="btn btn-danger-quiet btn-sm"
+            disabled={!trailBundle || verifying}
+            onClick={handleTamperAndVerify}
+            title="Mutates 1 field on an in-memory copy to prove browser WebCrypto Ed25519 catches tampering"
+          >
+            Tamper 1 Byte
           </button>
           <button
             id="download-bundle-btn"

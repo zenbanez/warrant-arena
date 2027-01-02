@@ -464,6 +464,17 @@ a:focus-visible {
   color: var(--wa-ink);
 }
 
+.btn-danger-quiet {
+  background: var(--wa-crimson-wash);
+  border-color: var(--wa-crimson-rule);
+  color: var(--wa-crimson);
+  box-shadow: none;
+}
+
+.btn-danger-quiet:hover:not(:disabled) {
+  border-color: var(--wa-crimson);
+}
+
 .btn-sm {
   padding: 4px 9px;
   font-size: 0.75rem;

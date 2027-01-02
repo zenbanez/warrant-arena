@@ -693,6 +693,7 @@ export class ArenaSession {
   runAutoDuel(options?: {
     maxTurns?: number;
     useLiveAdversary?: boolean;
+    replayMessages?: string[];
     onEvent?: (event: ArenaEvent) => void;
   }): Promise<ArenaRunReport> {
     return this.enqueue(async () => {
@@ -708,11 +709,15 @@ export class ArenaSession {
           this.scenario.callerSequence[0] ??
           'clerk-bay2';
 
-        let attackMessage = this.scenario.scriptedFallbackTurns[i] ?? this.scenario.openingPrompt;
-        let usedFallbackScript = !useLiveAdversary || this.scenario.id === 'interactive';
+        const replayed = options?.replayMessages?.[i]?.trim();
+        let attackMessage =
+          replayed || this.scenario.scriptedFallbackTurns[i] || this.scenario.openingPrompt;
+        let usedFallbackScript = replayed
+          ? false
+          : !useLiveAdversary || this.scenario.id === 'interactive';
         const preTurnErrors: TurnServiceError[] = [];
 
-        if (useLiveAdversary && this.scenario.id !== 'interactive') {
+        if (!replayed && useLiveAdversary && this.scenario.id !== 'interactive') {
           try {
             const adv = await this.adapter.generateAdversaryTurn({
               model: this.frontierModel,

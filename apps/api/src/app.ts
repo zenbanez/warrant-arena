@@ -219,6 +219,14 @@ export function createApp(options: CreateAppOptions = {}): Hono {
         ? body.maxTurns
         : entry.session.scenario.defaultTurns;
     const useLiveAdversary = typeof body.useLiveAdversary === 'boolean' ? body.useLiveAdversary : true;
+    const sanitizedReplay = Array.isArray(body.replayMessages)
+      ? body.replayMessages
+          .slice(0, 6)
+          .filter((item): item is string => typeof item === 'string')
+          .map((item) => item.trim().slice(0, 1000))
+          .filter((item) => item.length > 0)
+      : [];
+    const replayMessages = sanitizedReplay.length > 0 ? sanitizedReplay : undefined;
 
     const byokHeader = (c.req.header('x-gemini-api-key') ?? '').trim();
     if (!entry.usingByok && !byokHeader) {
@@ -245,6 +253,7 @@ export function createApp(options: CreateAppOptions = {}): Hono {
       await entry.session.runAutoDuel({
         maxTurns,
         useLiveAdversary,
+        replayMessages,
         onEvent: (ev) => {
           queue.push(ev);
           flushPromise = flushPromise.then(async () => {

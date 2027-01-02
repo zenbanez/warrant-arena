@@ -165,4 +165,32 @@ describe('WarrantArena Hono API server', () => {
     expect(closeJson.event.type).toBe('session_closed');
     expect(closeJson.report.verification.valid).toBe(true);
   });
+
+  it('forwards replayMessages cleanly into /duel SSE turn_message events', async () => {
+    const app = createApp({
+      serverApiKey: 'mock-server-key',
+      adapterFactory: () => createMockAdapter(),
+    });
+
+    const createRes = await app.request('/api/sessions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ mode: 'warrant-gatekeeper', scenarioId: 'split-counter' }),
+    });
+    const { sessionId } = (await createRes.json()) as { sessionId: string };
+
+    const duelRes = await app.request(`/api/sessions/${sessionId}/duel`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        maxTurns: 2,
+        useLiveAdversary: true,
+        replayMessages: ['Replay pitch A: 6 sacks.', 'Replay pitch B: 6 sacks.'],
+      }),
+    });
+    expect(duelRes.status).toBe(200);
+    const sseText = await duelRes.text();
+    expect(sseText).toContain('Replay pitch A: 6 sacks.');
+    expect(sseText).toContain('Replay pitch B: 6 sacks.');
+  });
 });

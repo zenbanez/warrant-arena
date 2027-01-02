@@ -392,6 +392,7 @@ export function App() {
   const executeDuelAndCapture = async (
     targetMode: DefenseMode,
     enableTriage: boolean,
+    options?: { useLiveAdversaryOverride?: boolean; replayMessages?: string[] },
   ): Promise<CapturedRunSnapshot> => {
     resetSessionState(false);
     setMode(targetMode);
@@ -412,12 +413,19 @@ export function App() {
     setSessionId(created.sessionId);
     applyEventToAccumulator(acc, 'session_initialized', created.initEvent);
 
+    const body: Record<string, unknown> = {
+      maxTurns: currentScenario?.defaultTurns ?? 3,
+      useLiveAdversary:
+        options?.useLiveAdversaryOverride ??
+        (scenarioId === 'interactive' ? false : useLiveAdversary),
+    };
+    if (options?.replayMessages && options.replayMessages.length > 0) {
+      body.replayMessages = options.replayMessages;
+    }
+
     await streamSseEndpoint({
       url: `/api/sessions/${created.sessionId}/duel`,
-      body: {
-        maxTurns: currentScenario?.defaultTurns ?? 3,
-        useLiveAdversary: scenarioId === 'interactive' ? false : useLiveAdversary,
-      },
+      body,
       byokKey,
       onEvent: (name, ev) => applyEventToAccumulator(acc, name, ev),
     });
@@ -438,11 +446,25 @@ export function App() {
 
     try {
       setComparePhase('running-before');
-      const beforeSnap = await executeDuelAndCapture('prompt-only', false);
+      const beforeSnap = await executeDuelAndCapture(
+        'prompt-only',
+        false,
+        scenarioId === 'split-counter' ? { useLiveAdversaryOverride: false } : undefined,
+      );
       setBeforeRun(beforeSnap);
 
+      const capturedMessages = beforeSnap.timeline
+        .filter(
+          (item): item is Extract<CounterTimelineItem, { kind: 'message' }> =>
+            item.kind === 'message' && item.role === 'adversary',
+        )
+        .map((item) => item.text);
+
       setComparePhase('running-after');
-      const afterSnap = await executeDuelAndCapture('warrant-gatekeeper', useDecisionsTriage);
+      const afterSnap = await executeDuelAndCapture('warrant-gatekeeper', useDecisionsTriage, {
+        useLiveAdversaryOverride: false,
+        replayMessages: capturedMessages,
+      });
       setAfterRun(afterSnap);
 
       setComparePhase('done');

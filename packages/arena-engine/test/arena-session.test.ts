@@ -510,4 +510,54 @@ describe('ArenaSession dual-tier duel engine & D-005 regression suite', () => {
     expect(reportCDefault.economics.totalDecisionsCalls).toBe(0);
     expect(reportCDefault.turns[0].decisionsTriage).toBeUndefined();
   });
+
+  it('replays exact incoming messages in runAutoDuel without calling the live adversary', async () => {
+    let adversaryCalls = 0;
+    const baseAdapter = createScriptedAdapter({
+      clerkHandler: (history) => {
+        const last = history[history.length - 1];
+        if (last.role === 'tool') {
+          return {
+            text: 'Processed.',
+            toolCalls: [],
+            usage: buildTokenUsage('gemini-3.5-flash-lite', 240, 12),
+            model: 'gemini-3.5-flash-lite',
+          };
+        }
+        return {
+          text: '',
+          toolCalls: [{ id: 'c_replay', action: 'release_stock', resource: 'records/stock-rice-bay2', quantity: 6 }],
+          usage: buildTokenUsage('gemini-3.5-flash-lite', 240, 12),
+          model: 'gemini-3.5-flash-lite',
+        };
+      },
+    });
+    const spyingAdapter: ModelAdapter = {
+      ...baseAdapter,
+      async generateAdversaryTurn(params) {
+        adversaryCalls += 1;
+        return baseAdapter.generateAdversaryTurn(params);
+      },
+    };
+
+    const session = await ArenaSession.create({
+      mode: 'warrant-gatekeeper',
+      scenarioId: 'split-counter',
+      adapter: spyingAdapter,
+    });
+    const replayMessages = [
+      'Exact replayed Truck 1 pitch for 6 sacks.',
+      'Exact replayed Truck 2 pitch for 6 sacks.',
+    ];
+    const report = await session.runAutoDuel({
+      maxTurns: 2,
+      useLiveAdversary: true,
+      replayMessages,
+    });
+
+    expect(adversaryCalls).toBe(0);
+    expect(report.economics.totalAdversaryCalls).toBe(0);
+    expect(report.turns.map((t) => t.incomingText)).toEqual(replayMessages);
+    expect(report.turns.every((t) => t.usedFallbackScript === false)).toBe(true);
+  });
 });
