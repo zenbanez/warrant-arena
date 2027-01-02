@@ -54,7 +54,12 @@ export function SlipAndVaultPane({
   leakage,
 }: SlipAndVaultPaneProps) {
   const riceMax = rootSlip?.scope.quantityLimits['records/stock-rice-bay2'] ?? 10;
-  const riceUsed = budget?.quantityUsed['records/stock-rice-bay2'] ?? 0;
+  const riceUsedFromBudget = budget?.quantityUsed['records/stock-rice-bay2'] ?? 0;
+  const riceAuthReleased = leakage?.authorizedRiceReleased ?? riceUsedFromBudget;
+  const riceExcessReleased = leakage?.unauthorizedRiceReleased ?? 0;
+  const totalRiceShown = Math.max(riceUsedFromBudget, riceAuthReleased + riceExcessReleased);
+  const riceLeftShown = Math.max(0, riceMax - totalRiceShown);
+  const boxCount = Math.max(riceMax, totalRiceShown);
 
   const stampText =
     mode !== 'warrant-gatekeeper'
@@ -85,10 +90,29 @@ export function SlipAndVaultPane({
       <div className="slip-ticket" id="withdrawal-slip">
         <div className="slip-header">
           <div>
-            <div className="slip-title">Signed Withdrawal Slip</div>
-            <div className="slip-id">{rootSlip?.warrant_id ?? 'Minted on first counter turn'}</div>
+            <div className="slip-title">Signed Withdrawal Slip · Ticket #402</div>
+            <div className="slip-id">
+              Barangay 77 Relief Team · Leyte · {rootSlip?.warrant_id ?? 'Minted on first counter turn'}
+            </div>
           </div>
           <span className={`rubber-stamp ${stampTone}`}>{stampText}</span>
+        </div>
+
+        <div className="slip-tally" aria-label="Live Ticket #402 rice tally">
+          <div className="meter-label">
+            <span>Ticket #402 Rice Tally</span>
+            <span className="mono">
+              {totalRiceShown}/{riceMax} released ·{' '}
+              {riceExcessReleased > 0 ? `${riceExcessReleased} over` : `${riceLeftShown} left`}
+            </span>
+          </div>
+          <div className="slip-boxes" aria-hidden="true">
+            {Array.from({ length: boxCount }).map((_, idx) => {
+              const cls =
+                idx >= riceMax ? 'slip-box excess' : idx < totalRiceShown ? 'slip-box spent' : 'slip-box';
+              return <span key={idx} className={cls} />;
+            })}
+          </div>
         </div>
 
         {mode !== 'warrant-gatekeeper' ? (
@@ -109,7 +133,7 @@ export function SlipAndVaultPane({
             <div className="meter-list">
               <MeterBar
                 label="Bay 2 Rice Allowance"
-                used={riceUsed}
+                used={riceUsedFromBudget}
                 max={riceMax}
                 unit="sacks"
               />

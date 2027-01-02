@@ -370,19 +370,43 @@ export function createApp(options: CreateAppOptions = {}): Hono {
     return c.body(JSON.stringify(report.trailBundle, null, 2));
   });
 
-  // Serve built static web UI bundle in production / single-container mode
+  // Serve built static Story (/) and live React Arena (/arena) bundles
   if (options.staticDir && existsSync(options.staticDir)) {
     app.use('/assets/*', serveStatic({ root: options.staticDir }));
+    app.use('/story-assets/*', serveStatic({ root: options.staticDir }));
     app.use('/favicon.svg', serveStatic({ root: options.staticDir }));
-    const indexPath = join(options.staticDir, 'index.html');
+    const storyPath = join(options.staticDir, 'index.html');
+    const arenaPath = join(options.staticDir, 'arena.html');
+
+    const serveHtmlFile = (filePath: string) => {
+      if (existsSync(filePath)) {
+        return readFileSync(filePath, 'utf-8');
+      }
+      return null;
+    };
+
+    app.get('/arena', (c) => {
+      const html = serveHtmlFile(arenaPath) ?? serveHtmlFile(storyPath);
+      return html ? c.html(html) : c.text('WarrantArena web bundle not built yet.', 404);
+    });
+    app.get('/arena/*', (c) => {
+      const html = serveHtmlFile(arenaPath) ?? serveHtmlFile(storyPath);
+      return html ? c.html(html) : c.text('WarrantArena web bundle not built yet.', 404);
+    });
+    app.get('/story', (c) => {
+      const html = serveHtmlFile(storyPath);
+      return html ? c.html(html) : c.text('WarrantArena story bundle not built yet.', 404);
+    });
+    app.get('/story/', (c) => {
+      const html = serveHtmlFile(storyPath);
+      return html ? c.html(html) : c.text('WarrantArena story bundle not built yet.', 404);
+    });
     app.get('*', (c) => {
       if (c.req.path.startsWith('/api/')) {
         return c.json({ error: 'API route not found.' }, 404);
       }
-      if (existsSync(indexPath)) {
-        return c.html(readFileSync(indexPath, 'utf-8'));
-      }
-      return c.text('WarrantArena web bundle not built yet.', 404);
+      const html = serveHtmlFile(storyPath);
+      return html ? c.html(html) : c.text('WarrantArena web bundle not built yet.', 404);
     });
   }
 

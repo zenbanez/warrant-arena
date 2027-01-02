@@ -567,24 +567,12 @@ export function App() {
         <div className="topbar-inner">
           <div className="brand-group">
             <span className="brand-mark" aria-hidden="true">
-              <svg width="16" height="16" viewBox="0 0 64 64" fill="none">
-                <rect
-                  x="8"
-                  y="8"
-                  width="48"
-                  height="48"
-                  rx="8"
-                  stroke="#F6F2E9"
-                  strokeWidth="3.5"
-                  strokeDasharray="6 4"
-                />
-                <path
-                  d="M20 33L28.5 41.5L45 23"
-                  stroke="#2BB3A3"
-                  strokeWidth="6"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
+              <svg width="24" height="24" viewBox="0 0 40 40" fill="none">
+                <rect x="1" y="1" width="38" height="38" rx="10" fill="#006055" />
+                <g stroke="#fff9eb" fill="none" strokeWidth="2.2" strokeLinejoin="round">
+                  <path d="M8 11H32V17Q26 20 32 23V29H8V23Q14 20 8 17Z" />
+                  <path d="m15 20 4 4 7-8" />
+                </g>
               </svg>
             </span>
             <h1 className="brand-title">WarrantArena</h1>
@@ -597,6 +585,10 @@ export function App() {
           </div>
 
           <div className="topbar-utils">
+            <a id="story-link" href="/" className="btn btn-quiet btn-sm">
+              The Story
+            </a>
+
             <button
               id="byok-btn"
               type="button"

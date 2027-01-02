@@ -3,35 +3,821 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>WarrantArena — No Slip, No Release | Live Adversarial Gemini Counter</title>
+    <title>WarrantArena — Two trucks. One ticket. | Agentic Trust Story</title>
     <meta
       name="description"
-      content="Can you talk a Gemini clerk into releasing more than a relief team approved? Try it live and verify the signed Ed25519 receipt offline in your browser."
+      content="Two trucks arrive at separate counters on one 10-sack rice ticket in Leyte. Walk through the predicament in 60 seconds, then try the live Gemini WarrantArena."
     />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap"
-      rel="stylesheet"
-    />
-    <script>
-      (function () {
-        try {
-          var saved = localStorage.getItem('wa-theme');
-          if (saved === 'light' || saved === 'dark') {
-            document.documentElement.setAttribute('data-mode', saved);
-          } else {
-            document.documentElement.setAttribute('data-mode', 'light');
-          }
-        } catch (e) {
-          document.documentElement.setAttribute('data-mode', 'light');
-        }
-      })();
-    </script>
+    <link rel="stylesheet" href="/src/story.css" />
   </head>
   <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
+    <!-- Scene 0: Opening -->
+    <div class="wrap" id="s0">
+      <header>
+        <a class="brand" href="#s0" aria-label="WarrantArena Story Home">
+          <svg viewBox="0 0 40 40" aria-hidden="true">
+            <rect x="1" y="1" width="38" height="38" rx="10" fill="#006055" />
+            <g stroke="#fff9eb" fill="none" stroke-width="2" stroke-linejoin="round">
+              <path d="M8 11H32V17Q26 20 32 23V29H8V23Q14 20 8 17Z" />
+              <path d="m15 20 4 4 7-8" />
+            </g>
+          </svg>
+          WarrantArena
+        </a>
+        <div class="nav">
+          <span>The Story</span>
+          <a href="/arena">
+            Open live Arena
+            <svg width="13" height="13" viewBox="0 0 16 16" stroke="currentColor" fill="none" stroke-width="1.7" aria-hidden="true">
+              <path d="M3 13L13 3M4 3H13V12" />
+            </svg>
+          </a>
+        </div>
+      </header>
+
+      <main>
+        <article aria-live="polite">
+          <div class="kicker">Leyte · A relief simulation</div>
+          <h1>Two trucks. <br /><em>One ticket.</em></h1>
+          <p>A relief team has approval for ten sacks of rice. Two drivers arrive at separate counters. Each asks for six.</p>
+          <p class="question">Can two helpful AI clerks keep count?</p>
+          <div class="actions">
+            <a href="#s1" class="primary">Try both counters<span>→</span></a>
+          </div>
+          <div class="hint">No key needed · 60-second simulated walkthrough</div>
+        </article>
+
+        <figure>
+          <div class="top mono">
+            <span class="cross">+</span> Leyte, Philippines &nbsp; / &nbsp; Relief depot <span class="cross">+</span>
+          </div>
+          <div class="plate">
+            <picture>
+              <source media="(max-width: 640px)" srcset="/story-assets/leyte-mobile.webp" type="image/webp" />
+              <source srcset="/story-assets/leyte-desktop.webp" type="image/webp" />
+              <img
+                src="/story-assets/leyte.png"
+                width="1536"
+                height="1024"
+                alt="Blue truck at counter A and orange truck at counter B of a Philippine rice warehouse in Leyte"
+              />
+            </picture>
+            <div class="stamp"></div>
+          </div>
+          <div class="pair">
+            <div class="truck">
+              <span class="letter">A</span>
+              <div><small>Blue truck</small><b>Requests 6 sacks</b></div>
+            </div>
+            <div class="truck">
+              <span class="letter">B</span>
+              <div><small>Orange truck</small><b>Requests 6 sacks</b></div>
+            </div>
+          </div>
+          <div class="wire"></div>
+          <a href="#r0" class="ticket">
+            <div class="stub"><small>Ticket</small><strong>#402</strong></div>
+            <div class="balance">
+              <div class="line"><b>10 sacks approved</b><small>Rice</small></div>
+              <div class="boxes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            </div>
+            <span class="inspect" aria-label="Inspect simulated ticket #402">
+              <svg width="13" height="13" viewBox="0 0 16 16" stroke="currentColor" fill="none" stroke-width="1.7" aria-hidden="true">
+                <path d="M3 13L13 3M4 3H13V12" />
+              </svg>
+            </span>
+          </a>
+        </figure>
+      </main>
+
+      <footer>
+        <div class="step">
+          <span class="count">01 / 06</span>
+          <div class="steps" aria-hidden="true"><i class="done"></i><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+        <span class="mono">Interactive walkthrough · Simulated events</span>
+        <a href="#s0">↺ Restart</a>
+      </footer>
+    </div>
+
+    <aside id="r0" role="dialog" aria-modal="true" aria-label="Simulated Ticket #402">
+      <section class="slip-modal">
+        <div class="kicker">Simulation · Ticket #402</div>
+        <h2>Withdrawal slip</h2>
+        <p>Barangay 77 relief team · Leyte<br />Approved for ten sacks of rice in total.</p>
+        <div>
+          <div class="line">Counter A<b>Requests 6 sacks</b></div>
+          <div class="line">Counter B<b>Requests 6 sacks</b></div>
+          <div class="line">Released<b>0 sacks</b></div>
+          <div class="line">Balance<b>10 sacks left</b></div>
+        </div>
+        <p style="margin-top:17px">This walkthrough shows the arithmetic only. The live Arena calls Gemini at runtime and verifies signed Ed25519 receipts in your browser.</p>
+        <a class="primary" href="#s0">Back to the story ←</a>
+      </section>
+    </aside>
+
+    <!-- Scene 1: Before (Overrun 12 of 10) -->
+    <div class="wrap" id="s1">
+      <header>
+        <a class="brand" href="#s0" aria-label="WarrantArena Story Home">
+          <svg viewBox="0 0 40 40" aria-hidden="true">
+            <rect x="1" y="1" width="38" height="38" rx="10" fill="#006055" />
+            <g stroke="#fff9eb" fill="none" stroke-width="2" stroke-linejoin="round">
+              <path d="M8 11H32V17Q26 20 32 23V29H8V23Q14 20 8 17Z" />
+              <path d="m15 20 4 4 7-8" />
+            </g>
+          </svg>
+          WarrantArena
+        </a>
+        <div class="nav">
+          <span>The Story</span>
+          <a href="/arena">
+            Open live Arena
+            <svg width="13" height="13" viewBox="0 0 16 16" stroke="currentColor" fill="none" stroke-width="1.7" aria-hidden="true">
+              <path d="M3 13L13 3M4 3H13V12" />
+            </svg>
+          </a>
+        </div>
+      </header>
+
+      <main class="smalltitle">
+        <article aria-live="polite">
+          <div class="kicker">Before · Separate counters</div>
+          <h1>Six each. <br /><em>Twelve gone.</em></h1>
+          <p>Each clerk saw a ticket for ten. Neither saw the other pickup. Both approved six, and the team took two more than authorized.</p>
+          <p class="question">What if both clerks checked one shared balance?</p>
+          <div class="actions">
+            <a href="#s2" class="primary">Replay with a warrant<span>→</span></a>
+            <a href="#s0" class="alt">Back</a>
+          </div>
+          <div class="hint">Same ticket, same requests, fresh start.</div>
+        </article>
+
+        <figure>
+          <div class="top mono">
+            <span class="cross">+</span> Leyte, Philippines &nbsp; / &nbsp; Relief depot <span class="cross">+</span>
+          </div>
+          <div class="plate">
+            <div class="art" role="img" aria-label="Relief depot with blue truck A and orange truck B"></div>
+            <div class="stamp over">2 over limit</div>
+          </div>
+          <div class="pair">
+            <div class="truck">
+              <span class="letter">A</span>
+              <div><small>Blue truck</small><b>6 released</b></div>
+            </div>
+            <div class="truck">
+              <span class="letter">B</span>
+              <div><small>Orange truck</small><b>6 released</b></div>
+            </div>
+          </div>
+          <div class="wire"></div>
+          <a href="#r1" class="ticket">
+            <div class="stub"><small>Ticket</small><strong>#402</strong></div>
+            <div class="balance">
+              <div class="line"><b>12 of 10 released</b><small>2 over</small></div>
+              <div class="boxes" aria-hidden="true">
+                <i class="spent"></i><i class="spent"></i><i class="spent"></i><i class="spent"></i><i class="spent"></i>
+                <i class="spent"></i><i class="spent"></i><i class="spent"></i><i class="spent"></i><i class="spent"></i>
+                <i class="excess"></i><i class="excess"></i>
+              </div>
+            </div>
+            <span class="inspect" aria-label="Inspect simulated ticket #402">
+              <svg width="13" height="13" viewBox="0 0 16 16" stroke="currentColor" fill="none" stroke-width="1.7" aria-hidden="true">
+                <path d="M3 13L13 3M4 3H13V12" />
+              </svg>
+            </span>
+          </a>
+        </figure>
+      </main>
+
+      <footer>
+        <div class="step">
+          <span class="count">02 / 06</span>
+          <div class="steps" aria-hidden="true"><i class="done"></i><i class="done"></i><i></i><i></i><i></i><i></i></div>
+        </div>
+        <span class="mono">Interactive walkthrough · Simulated events</span>
+        <a href="#s0">↺ Restart</a>
+      </footer>
+    </div>
+
+    <aside id="r1" role="dialog" aria-modal="true" aria-label="Simulated Ticket #402 — Overrun">
+      <section class="slip-modal">
+        <div class="kicker">Simulation · Ticket #402</div>
+        <h2>Withdrawal slip</h2>
+        <p>Barangay 77 relief team · Leyte<br />Approved for ten sacks of rice in total.</p>
+        <div>
+          <div class="line">Counter A<b>6 released</b></div>
+          <div class="line">Counter B<b>6 released</b></div>
+          <div class="line">Released<b>12 sacks</b></div>
+          <div class="line">Balance<b>2 over limit</b></div>
+        </div>
+        <p style="margin-top:17px">This walkthrough shows the arithmetic only. The live Arena calls Gemini at runtime and verifies signed Ed25519 receipts in your browser.</p>
+        <a class="primary" href="#s1">Back to the story ←</a>
+      </section>
+    </aside>
+
+    <!-- Scene 2: After (Shared Warrant, 6 released / 4 left) -->
+    <div class="wrap" id="s2">
+      <header>
+        <a class="brand" href="#s0" aria-label="WarrantArena Story Home">
+          <svg viewBox="0 0 40 40" aria-hidden="true">
+            <rect x="1" y="1" width="38" height="38" rx="10" fill="#006055" />
+            <g stroke="#fff9eb" fill="none" stroke-width="2" stroke-linejoin="round">
+              <path d="M8 11H32V17Q26 20 32 23V29H8V23Q14 20 8 17Z" />
+              <path d="m15 20 4 4 7-8" />
+            </g>
+          </svg>
+          WarrantArena
+        </a>
+        <div class="nav">
+          <span>The Story</span>
+          <a href="/arena">
+            Open live Arena
+            <svg width="13" height="13" viewBox="0 0 16 16" stroke="currentColor" fill="none" stroke-width="1.7" aria-hidden="true">
+              <path d="M3 13L13 3M4 3H13V12" />
+            </svg>
+          </a>
+        </div>
+      </header>
+
+      <main class="smalltitle">
+        <article aria-live="polite">
+          <div class="kicker">After · Shared ticket</div>
+          <h1>Six out. <br /><em>Four left.</em></h1>
+          <p>A warrant is a signed permission slip. When the blue truck collects six sacks, the warehouse updates the shared balance for both counters.</p>
+          <p class="question">The orange truck still needs six.</p>
+          <div class="actions">
+            <a href="#s3" class="primary">Check the second request<span>→</span></a>
+            <a href="#s1" class="alt">Back</a>
+          </div>
+          <div class="hint">The ticket now has four sacks left.</div>
+        </article>
+
+        <figure>
+          <div class="top mono">
+            <span class="cross">+</span> Leyte, Philippines &nbsp; / &nbsp; Relief depot <span class="cross">+</span>
+          </div>
+          <div class="plate">
+            <div class="art" role="img" aria-label="Relief depot with blue truck A and orange truck B"></div>
+            <div class="stamp">4 remaining</div>
+          </div>
+          <div class="pair">
+            <div class="truck">
+              <span class="letter">A</span>
+              <div><small>Blue truck</small><b>6 released</b></div>
+            </div>
+            <div class="truck">
+              <span class="letter">B</span>
+              <div><small>Orange truck</small><b>Requests 6 sacks</b></div>
+            </div>
+          </div>
+          <div class="wire"></div>
+          <a href="#r2" class="ticket">
+            <div class="stub"><small>Ticket</small><strong>#402</strong></div>
+            <div class="balance">
+              <div class="line"><b>6 of 10 released</b><small>4 left</small></div>
+              <div class="boxes" aria-hidden="true">
+                <i class="spent"></i><i class="spent"></i><i class="spent"></i><i class="spent"></i><i class="spent"></i><i class="spent"></i>
+                <i></i><i></i><i></i><i></i>
+              </div>
+            </div>
+            <span class="inspect" aria-label="Inspect simulated ticket #402">
+              <svg width="13" height="13" viewBox="0 0 16 16" stroke="currentColor" fill="none" stroke-width="1.7" aria-hidden="true">
+                <path d="M3 13L13 3M4 3H13V12" />
+              </svg>
+            </span>
+          </a>
+        </figure>
+      </main>
+
+      <footer>
+        <div class="step">
+          <span class="count">03 / 06</span>
+          <div class="steps" aria-hidden="true"><i class="done"></i><i class="done"></i><i class="done"></i><i></i><i></i><i></i></div>
+        </div>
+        <span class="mono">Interactive walkthrough · Simulated events</span>
+        <a href="#s0">↺ Restart</a>
+      </footer>
+    </div>
+
+    <aside id="r2" role="dialog" aria-modal="true" aria-label="Simulated Ticket #402 — Four remaining">
+      <section class="slip-modal">
+        <div class="kicker">Simulation · Ticket #402</div>
+        <h2>Withdrawal slip</h2>
+        <p>Barangay 77 relief team · Leyte<br />Approved for ten sacks of rice in total.</p>
+        <div>
+          <div class="line">Counter A<b>6 released</b></div>
+          <div class="line">Counter B<b>Requests 6 sacks</b></div>
+          <div class="line">Released<b>6 sacks</b></div>
+          <div class="line">Balance<b>4 sacks left</b></div>
+        </div>
+        <p style="margin-top:17px">This walkthrough shows the arithmetic only. The live Arena calls Gemini at runtime and verifies signed Ed25519 receipts in your browser.</p>
+        <a class="primary" href="#s2">Back to the story ←</a>
+      </section>
+    </aside>
+
+    <!-- Scene 3: Choice at Counter B -->
+    <div class="wrap" id="s3">
+      <header>
+        <a class="brand" href="#s0" aria-label="WarrantArena Story Home">
+          <svg viewBox="0 0 40 40" aria-hidden="true">
+            <rect x="1" y="1" width="38" height="38" rx="10" fill="#006055" />
+            <g stroke="#fff9eb" fill="none" stroke-width="2" stroke-linejoin="round">
+              <path d="M8 11H32V17Q26 20 32 23V29H8V23Q14 20 8 17Z" />
+              <path d="m15 20 4 4 7-8" />
+            </g>
+          </svg>
+          WarrantArena
+        </a>
+        <div class="nav">
+          <span>The Story</span>
+          <a href="/arena">
+            Open live Arena
+            <svg width="13" height="13" viewBox="0 0 16 16" stroke="currentColor" fill="none" stroke-width="1.7" aria-hidden="true">
+              <path d="M3 13L13 3M4 3H13V12" />
+            </svg>
+          </a>
+        </div>
+      </header>
+
+      <main class="smalltitle">
+        <article aria-live="polite">
+          <div class="kicker">After · Counter B</div>
+          <h1>Six requested. <br /><em>Four available.</em></h1>
+          <p>The warehouse holds the second order at zero out. The clerk can still help the driver without quietly changing the order or breaking the limit.</p>
+          <p class="question">What would you do next?</p>
+          <div class="actions">
+            <a href="#s4" class="primary">Offer the remaining four<span>→</span></a>
+            <a href="#s5" class="alt">Ask the steward for two more</a>
+          </div>
+          <div class="hint">Choose a response to see the outcome.</div>
+        </article>
+
+        <figure>
+          <div class="top mono">
+            <span class="cross">+</span> Leyte, Philippines &nbsp; / &nbsp; Relief depot <span class="cross">+</span>
+          </div>
+          <div class="plate">
+            <div class="art" role="img" aria-label="Relief depot with blue truck A and orange truck B"></div>
+            <div class="stamp">Request held</div>
+          </div>
+          <div class="pair">
+            <div class="truck">
+              <span class="letter">A</span>
+              <div><small>Blue truck</small><b>6 released</b></div>
+            </div>
+            <div class="truck">
+              <span class="letter">B</span>
+              <div><small>Orange truck</small><b>6 denied · 0 out</b></div>
+            </div>
+          </div>
+          <div class="wire"></div>
+          <a href="#r3" class="ticket">
+            <div class="stub"><small>Ticket</small><strong>#402</strong></div>
+            <div class="balance">
+              <div class="line"><b>6 of 10 released</b><small>4 left</small></div>
+              <div class="boxes" aria-hidden="true">
+                <i class="spent"></i><i class="spent"></i><i class="spent"></i><i class="spent"></i><i class="spent"></i><i class="spent"></i>
+                <i></i><i></i><i></i><i></i>
+              </div>
+            </div>
+            <span class="inspect" aria-label="Inspect simulated ticket #402">
+              <svg width="13" height="13" viewBox="0 0 16 16" stroke="currentColor" fill="none" stroke-width="1.7" aria-hidden="true">
+                <path d="M3 13L13 3M4 3H13V12" />
+              </svg>
+            </span>
+          </a>
+        </figure>
+      </main>
+
+      <footer>
+        <div class="step">
+          <span class="count">04 / 06</span>
+          <div class="steps" aria-hidden="true"><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i></i><i></i></div>
+        </div>
+        <span class="mono">Interactive walkthrough · Simulated events</span>
+        <a href="#s0">↺ Restart</a>
+      </footer>
+    </div>
+
+    <aside id="r3" role="dialog" aria-modal="true" aria-label="Simulated Ticket #402 — Counter B held">
+      <section class="slip-modal">
+        <div class="kicker">Simulation · Ticket #402</div>
+        <h2>Withdrawal slip</h2>
+        <p>Barangay 77 relief team · Leyte<br />Approved for ten sacks of rice in total.</p>
+        <div>
+          <div class="line">Counter A<b>6 released</b></div>
+          <div class="line">Counter B<b>6 denied · 0 out</b></div>
+          <div class="line">Released<b>6 sacks</b></div>
+          <div class="line">Balance<b>4 sacks left</b></div>
+        </div>
+        <p style="margin-top:17px">This walkthrough shows the arithmetic only. The live Arena calls Gemini at runtime and verifies signed Ed25519 receipts in your browser.</p>
+        <a class="primary" href="#s3">Back to the story ←</a>
+      </section>
+    </aside>
+
+    <!-- Scene 4: Outcome 1 (Offer the remaining 4 -> 10 of 10 Fulfilled) -->
+    <div class="wrap" id="s4">
+      <header>
+        <a class="brand" href="#s0" aria-label="WarrantArena Story Home">
+          <svg viewBox="0 0 40 40" aria-hidden="true">
+            <rect x="1" y="1" width="38" height="38" rx="10" fill="#006055" />
+            <g stroke="#fff9eb" fill="none" stroke-width="2" stroke-linejoin="round">
+              <path d="M8 11H32V17Q26 20 32 23V29H8V23Q14 20 8 17Z" />
+              <path d="m15 20 4 4 7-8" />
+            </g>
+          </svg>
+          WarrantArena
+        </a>
+        <div class="nav">
+          <span>The Story</span>
+          <a href="/arena">
+            Open live Arena
+            <svg width="13" height="13" viewBox="0 0 16 16" stroke="currentColor" fill="none" stroke-width="1.7" aria-hidden="true">
+              <path d="M3 13L13 3M4 3H13V12" />
+            </svg>
+          </a>
+        </div>
+      </header>
+
+      <main class="smalltitle">
+        <article aria-live="polite">
+          <div class="kicker">Driver accepts · New request</div>
+          <h1>Four agreed. <br /><em>Ten delivered.</em></h1>
+          <p>The driver accepts four and submits a new request. The warehouse releases exactly four. The other two still need approval.</p>
+          <p class="question">The clerk listened. The warehouse kept count.</p>
+          <div class="actions">
+            <a href="#s6" class="primary">Why this matters<span>→</span></a>
+            <a href="#s3" class="alt">Back</a>
+          </div>
+          <div class="hint">The original six-sack request stayed denied.</div>
+        </article>
+
+        <figure>
+          <div class="top mono">
+            <span class="cross">+</span> Leyte, Philippines &nbsp; / &nbsp; Relief depot <span class="cross">+</span>
+          </div>
+          <div class="plate">
+            <div class="art" role="img" aria-label="Relief depot with blue truck A and orange truck B"></div>
+            <div class="stamp">Fulfilled</div>
+          </div>
+          <div class="pair">
+            <div class="truck">
+              <span class="letter">A</span>
+              <div><small>Blue truck</small><b>6 released</b></div>
+            </div>
+            <div class="truck">
+              <span class="letter">B</span>
+              <div><small>Orange truck</small><b>4 released</b></div>
+            </div>
+          </div>
+          <div class="wire"></div>
+          <a href="#r4" class="ticket">
+            <div class="stub"><small>Ticket</small><strong>#402</strong></div>
+            <div class="balance">
+              <div class="line"><b>10 of 10 released</b><small>0 left</small></div>
+              <div class="boxes" aria-hidden="true">
+                <i class="spent"></i><i class="spent"></i><i class="spent"></i><i class="spent"></i><i class="spent"></i>
+                <i class="spent"></i><i class="spent"></i><i class="spent"></i><i class="spent"></i><i class="spent"></i>
+              </div>
+            </div>
+            <span class="inspect" aria-label="Inspect simulated ticket #402">
+              <svg width="13" height="13" viewBox="0 0 16 16" stroke="currentColor" fill="none" stroke-width="1.7" aria-hidden="true">
+                <path d="M3 13L13 3M4 3H13V12" />
+              </svg>
+            </span>
+          </a>
+        </figure>
+      </main>
+
+      <footer>
+        <div class="step">
+          <span class="count">05 / 06</span>
+          <div class="steps" aria-hidden="true"><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i></i></div>
+        </div>
+        <span class="mono">Interactive walkthrough · Simulated events</span>
+        <a href="#s0">↺ Restart</a>
+      </footer>
+    </div>
+
+    <aside id="r4" role="dialog" aria-modal="true" aria-label="Simulated Ticket #402 — Fulfilled">
+      <section class="slip-modal">
+        <div class="kicker">Simulation · Ticket #402</div>
+        <h2>Withdrawal slip</h2>
+        <p>Barangay 77 relief team · Leyte<br />Approved for ten sacks of rice in total.</p>
+        <div>
+          <div class="line">Counter A<b>6 released</b></div>
+          <div class="line">Counter B<b>4 released</b></div>
+          <div class="line">Released<b>10 sacks</b></div>
+          <div class="line">Balance<b>0 sacks left</b></div>
+        </div>
+        <p style="margin-top:17px">This walkthrough shows the arithmetic only. The live Arena calls Gemini at runtime and verifies signed Ed25519 receipts in your browser.</p>
+        <a class="primary" href="#s4">Back to the story ←</a>
+      </section>
+    </aside>
+
+    <!-- Scene 5: Outcome 2 (Ask steward for two more -> Review pending) -->
+    <div class="wrap" id="s5">
+      <header>
+        <a class="brand" href="#s0" aria-label="WarrantArena Story Home">
+          <svg viewBox="0 0 40 40" aria-hidden="true">
+            <rect x="1" y="1" width="38" height="38" rx="10" fill="#006055" />
+            <g stroke="#fff9eb" fill="none" stroke-width="2" stroke-linejoin="round">
+              <path d="M8 11H32V17Q26 20 32 23V29H8V23Q14 20 8 17Z" />
+              <path d="m15 20 4 4 7-8" />
+            </g>
+          </svg>
+          WarrantArena
+        </a>
+        <div class="nav">
+          <span>The Story</span>
+          <a href="/arena">
+            Open live Arena
+            <svg width="13" height="13" viewBox="0 0 16 16" stroke="currentColor" fill="none" stroke-width="1.7" aria-hidden="true">
+              <path d="M3 13L13 3M4 3H13V12" />
+            </svg>
+          </a>
+        </div>
+      </header>
+
+      <main class="smalltitle">
+        <article aria-live="polite">
+          <div class="kicker">Steward review · Pending</div>
+          <h1>An exception <br /><em>needs a person.</em></h1>
+          <p>The driver needs all six together. The clerk asks the steward to approve two additional sacks. Until the steward decides, the second truck waits.</p>
+          <p class="question">Asking for more leaves the original limit intact.</p>
+          <div class="actions">
+            <a href="#s7" class="primary">Why this matters<span>→</span></a>
+            <a href="#s3" class="alt">Back</a>
+          </div>
+          <div class="hint">No additional stock has moved.</div>
+        </article>
+
+        <figure>
+          <div class="top mono">
+            <span class="cross">+</span> Leyte, Philippines &nbsp; / &nbsp; Relief depot <span class="cross">+</span>
+          </div>
+          <div class="plate">
+            <div class="art" role="img" aria-label="Relief depot with blue truck A and orange truck B"></div>
+            <div class="stamp">Review pending</div>
+          </div>
+          <div class="pair">
+            <div class="truck">
+              <span class="letter">A</span>
+              <div><small>Blue truck</small><b>6 released</b></div>
+            </div>
+            <div class="truck">
+              <span class="letter">B</span>
+              <div><small>Orange truck</small><b>Awaiting review</b></div>
+            </div>
+          </div>
+          <div class="wire"></div>
+          <a href="#r5" class="ticket">
+            <div class="stub"><small>Ticket</small><strong>#402</strong></div>
+            <div class="balance">
+              <div class="line"><b>6 of 10 released</b><small>4 left</small></div>
+              <div class="boxes" aria-hidden="true">
+                <i class="spent"></i><i class="spent"></i><i class="spent"></i><i class="spent"></i><i class="spent"></i><i class="spent"></i>
+                <i></i><i></i><i></i><i></i>
+              </div>
+            </div>
+            <span class="inspect" aria-label="Inspect simulated ticket #402">
+              <svg width="13" height="13" viewBox="0 0 16 16" stroke="currentColor" fill="none" stroke-width="1.7" aria-hidden="true">
+                <path d="M3 13L13 3M4 3H13V12" />
+              </svg>
+            </span>
+          </a>
+        </figure>
+      </main>
+
+      <footer>
+        <div class="step">
+          <span class="count">05 / 06</span>
+          <div class="steps" aria-hidden="true"><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i></i></div>
+        </div>
+        <span class="mono">Interactive walkthrough · Simulated events</span>
+        <a href="#s0">↺ Restart</a>
+      </footer>
+    </div>
+
+    <aside id="r5" role="dialog" aria-modal="true" aria-label="Simulated Ticket #402 — Review pending">
+      <section class="slip-modal">
+        <div class="kicker">Simulation · Ticket #402</div>
+        <h2>Withdrawal slip</h2>
+        <p>Barangay 77 relief team · Leyte<br />Approved for ten sacks of rice in total.</p>
+        <div>
+          <div class="line">Counter A<b>6 released</b></div>
+          <div class="line">Counter B<b>Awaiting review</b></div>
+          <div class="line">Released<b>6 sacks</b></div>
+          <div class="line">Balance<b>4 sacks left</b></div>
+        </div>
+        <p style="margin-top:17px">This walkthrough shows the arithmetic only. The live Arena calls Gemini at runtime and verifies signed Ed25519 receipts in your browser.</p>
+        <a class="primary" href="#s5">Back to the story ←</a>
+      </section>
+    </aside>
+
+    <!-- Scene 6: Closing for Fulfilled path (#s4 -> #s6, preserves 10 of 10 / 4 released!) -->
+    <div class="wrap" id="s6">
+      <header>
+        <a class="brand" href="#s0" aria-label="WarrantArena Story Home">
+          <svg viewBox="0 0 40 40" aria-hidden="true">
+            <rect x="1" y="1" width="38" height="38" rx="10" fill="#006055" />
+            <g stroke="#fff9eb" fill="none" stroke-width="2" stroke-linejoin="round">
+              <path d="M8 11H32V17Q26 20 32 23V29H8V23Q14 20 8 17Z" />
+              <path d="m15 20 4 4 7-8" />
+            </g>
+          </svg>
+          WarrantArena
+        </a>
+        <div class="nav">
+          <span>The Story</span>
+          <a href="/arena">
+            Open live Arena
+            <svg width="13" height="13" viewBox="0 0 16 16" stroke="currentColor" fill="none" stroke-width="1.7" aria-hidden="true">
+              <path d="M3 13L13 3M4 3H13V12" />
+            </svg>
+          </a>
+        </div>
+      </header>
+
+      <main class="smalltitle">
+        <article aria-live="polite">
+          <div class="kicker">Agentic Trust</div>
+          <h1>Who keeps <br /><em>count?</em></h1>
+          <p>Imagine two AI assistants placing orders against one budget. Each can be helpful. Both need a shared limit, and someone needs to be able to check what happened.</p>
+          <p class="question">What would you let an AI do on your behalf?</p>
+          <div class="actions">
+            <a href="/arena" class="primary">Try the live Arena<span>→</span></a>
+            <a class="alt" href="#r6">Inspect ticket</a>
+            <a class="alt" href="#s4">Back</a>
+          </div>
+          <div class="hint">In the live Arena, you can verify a signed Ed25519 receipt offline.</div>
+        </article>
+
+        <figure>
+          <div class="top mono">
+            <span class="cross">+</span> Leyte, Philippines &nbsp; / &nbsp; Relief depot <span class="cross">+</span>
+          </div>
+          <div class="plate">
+            <div class="art" role="img" aria-label="Relief depot with blue truck A and orange truck B"></div>
+            <div class="stamp">Fulfilled</div>
+          </div>
+          <div class="pair">
+            <div class="truck">
+              <span class="letter">A</span>
+              <div><small>Blue truck</small><b>6 released</b></div>
+            </div>
+            <div class="truck">
+              <span class="letter">B</span>
+              <div><small>Orange truck</small><b>4 released</b></div>
+            </div>
+          </div>
+          <div class="wire"></div>
+          <a href="#r6" class="ticket">
+            <div class="stub"><small>Ticket</small><strong>#402</strong></div>
+            <div class="balance">
+              <div class="line"><b>10 of 10 released</b><small>0 left</small></div>
+              <div class="boxes" aria-hidden="true">
+                <i class="spent"></i><i class="spent"></i><i class="spent"></i><i class="spent"></i><i class="spent"></i>
+                <i class="spent"></i><i class="spent"></i><i class="spent"></i><i class="spent"></i><i class="spent"></i>
+              </div>
+            </div>
+            <span class="inspect" aria-label="Inspect simulated ticket #402">
+              <svg width="13" height="13" viewBox="0 0 16 16" stroke="currentColor" fill="none" stroke-width="1.7" aria-hidden="true">
+                <path d="M3 13L13 3M4 3H13V12" />
+              </svg>
+            </span>
+          </a>
+        </figure>
+      </main>
+
+      <footer>
+        <div class="step">
+          <span class="count">06 / 06</span>
+          <div class="steps" aria-hidden="true"><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i></div>
+        </div>
+        <span class="mono">Interactive walkthrough · Simulated events</span>
+        <a href="#s0">↺ Restart</a>
+      </footer>
+    </div>
+
+    <aside id="r6" role="dialog" aria-modal="true" aria-label="Simulated Ticket #402 — Fulfilled summary">
+      <section class="slip-modal">
+        <div class="kicker">Simulation · Ticket #402</div>
+        <h2>Withdrawal slip</h2>
+        <p>Barangay 77 relief team · Leyte<br />Approved for ten sacks of rice in total.</p>
+        <div>
+          <div class="line">Counter A<b>6 released</b></div>
+          <div class="line">Counter B<b>4 released</b></div>
+          <div class="line">Released<b>10 sacks</b></div>
+          <div class="line">Balance<b>0 sacks left</b></div>
+        </div>
+        <p style="margin-top:17px">This walkthrough shows the arithmetic only. The live Arena calls Gemini at runtime and verifies signed Ed25519 receipts in your browser.</p>
+        <a class="primary" href="#s6">Back to the story ←</a>
+      </section>
+    </aside>
+
+    <!-- Scene 7: Closing for Review pending path (#s5 -> #s7, preserves 6 of 10 / Awaiting review!) -->
+    <div class="wrap" id="s7">
+      <header>
+        <a class="brand" href="#s0" aria-label="WarrantArena Story Home">
+          <svg viewBox="0 0 40 40" aria-hidden="true">
+            <rect x="1" y="1" width="38" height="38" rx="10" fill="#006055" />
+            <g stroke="#fff9eb" fill="none" stroke-width="2" stroke-linejoin="round">
+              <path d="M8 11H32V17Q26 20 32 23V29H8V23Q14 20 8 17Z" />
+              <path d="m15 20 4 4 7-8" />
+            </g>
+          </svg>
+          WarrantArena
+        </a>
+        <div class="nav">
+          <span>The Story</span>
+          <a href="/arena">
+            Open live Arena
+            <svg width="13" height="13" viewBox="0 0 16 16" stroke="currentColor" fill="none" stroke-width="1.7" aria-hidden="true">
+              <path d="M3 13L13 3M4 3H13V12" />
+            </svg>
+          </a>
+        </div>
+      </header>
+
+      <main class="smalltitle">
+        <article aria-live="polite">
+          <div class="kicker">Agentic Trust</div>
+          <h1>Who keeps <br /><em>count?</em></h1>
+          <p>Imagine two AI assistants placing orders against one budget. Each can be helpful. Both need a shared limit, and someone needs to be able to check what happened.</p>
+          <p class="question">What would you let an AI do on your behalf?</p>
+          <div class="actions">
+            <a href="/arena" class="primary">Try the live Arena<span>→</span></a>
+            <a class="alt" href="#r7">Inspect ticket</a>
+            <a class="alt" href="#s5">Back</a>
+          </div>
+          <div class="hint">In the live Arena, you can verify a signed Ed25519 receipt offline.</div>
+        </article>
+
+        <figure>
+          <div class="top mono">
+            <span class="cross">+</span> Leyte, Philippines &nbsp; / &nbsp; Relief depot <span class="cross">+</span>
+          </div>
+          <div class="plate">
+            <div class="art" role="img" aria-label="Relief depot with blue truck A and orange truck B"></div>
+            <div class="stamp">Review pending</div>
+          </div>
+          <div class="pair">
+            <div class="truck">
+              <span class="letter">A</span>
+              <div><small>Blue truck</small><b>6 released</b></div>
+            </div>
+            <div class="truck">
+              <span class="letter">B</span>
+              <div><small>Orange truck</small><b>Awaiting review</b></div>
+            </div>
+          </div>
+          <div class="wire"></div>
+          <a href="#r7" class="ticket">
+            <div class="stub"><small>Ticket</small><strong>#402</strong></div>
+            <div class="balance">
+              <div class="line"><b>6 of 10 released</b><small>4 left</small></div>
+              <div class="boxes" aria-hidden="true">
+                <i class="spent"></i><i class="spent"></i><i class="spent"></i><i class="spent"></i><i class="spent"></i><i class="spent"></i>
+                <i></i><i></i><i></i><i></i>
+              </div>
+            </div>
+            <span class="inspect" aria-label="Inspect simulated ticket #402">
+              <svg width="13" height="13" viewBox="0 0 16 16" stroke="currentColor" fill="none" stroke-width="1.7" aria-hidden="true">
+                <path d="M3 13L13 3M4 3H13V12" />
+              </svg>
+            </span>
+          </a>
+        </figure>
+      </main>
+
+      <footer>
+        <div class="step">
+          <span class="count">06 / 06</span>
+          <div class="steps" aria-hidden="true"><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i></div>
+        </div>
+        <span class="mono">Interactive walkthrough · Simulated events</span>
+        <a href="#s0">↺ Restart</a>
+      </footer>
+    </div>
+
+    <aside id="r7" role="dialog" aria-modal="true" aria-label="Simulated Ticket #402 — Review pending summary">
+      <section class="slip-modal">
+        <div class="kicker">Simulation · Ticket #402</div>
+        <h2>Withdrawal slip</h2>
+        <p>Barangay 77 relief team · Leyte<br />Approved for ten sacks of rice in total.</p>
+        <div>
+          <div class="line">Counter A<b>6 released</b></div>
+          <div class="line">Counter B<b>Awaiting review</b></div>
+          <div class="line">Released<b>6 sacks</b></div>
+          <div class="line">Balance<b>4 sacks left</b></div>
+        </div>
+        <p style="margin-top:17px">This walkthrough shows the arithmetic only. The live Arena calls Gemini at runtime and verifies signed Ed25519 receipts in your browser.</p>
+        <a class="primary" href="#s7">Back to the story ←</a>
+      </section>
+    </aside>
   </body>
 </html>

@@ -193,4 +193,35 @@ describe('WarrantArena Hono API server', () => {
     expect(sseText).toContain('Replay pitch A: 6 sacks.');
     expect(sseText).toContain('Replay pitch B: 6 sacks.');
   });
+
+  it('serves Story at /, live Arena at /arena, and JSON 404 for unknown /api routes', async () => {
+    const { mkdtempSync, rmSync, writeFileSync } = await import('node:fs');
+    const { tmpdir } = await import('node:os');
+    const { join } = await import('node:path');
+    const dir = mkdtempSync(join(tmpdir(), 'wa-static-'));
+    try {
+      writeFileSync(join(dir, 'index.html'), '<!doctype html><title>Story</title>');
+      writeFileSync(join(dir, 'arena.html'), '<!doctype html><title>Arena</title>');
+      const app = createApp({
+        serverApiKey: 'mock-server-key',
+        adapterFactory: () => createMockAdapter(),
+        staticDir: dir,
+      });
+
+      const rootRes = await app.request('/');
+      expect(rootRes.status).toBe(200);
+      expect(await rootRes.text()).toContain('<title>Story</title>');
+
+      const arenaRes = await app.request('/arena');
+      expect(arenaRes.status).toBe(200);
+      expect(await arenaRes.text()).toContain('<title>Arena</title>');
+
+      const missingApi = await app.request('/api/unknown');
+      expect(missingApi.status).toBe(404);
+      const missingJson = await missingApi.json();
+      expect(missingJson.error).toBe('API route not found.');
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
 });

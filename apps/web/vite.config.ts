@@ -24,5 +24,11 @@ export default defineConfig({
   build: {
     outDir: 'dist',
     sourcemap: false,
+    rollupOptions: {
+      input: {
+        story: resolve(here, 'index.html'),
+        arena: resolve(here, 'arena.html'),
+      },
+    },
   },
 });

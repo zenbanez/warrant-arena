@@ -2,18 +2,18 @@
 /* Critique: WarrantArena is an adversarial cryptographic stockroom counter. Hallmark Cobalt archival paper with Pine-Teal verification accent, Stamp Crimson denial ink, tactile keycap CTAs, and an uncluttered 2-column workbench brings "Try one more withdrawal." and the Ed25519 receipt immediately into focus on both desktop and mobile. */
 
 :root {
-  /* Paper & Ink (Light Default — Hallmark Cobalt Material) */
-  --wa-paper: oklch(98.6% 0.005 250);
-  --wa-paper-2: oklch(96.2% 0.007 252);
-  --wa-paper-3: oklch(93.0% 0.010 252);
-  --wa-plate: oklch(99.5% 0.003 240);
+  /* Paper & Ink (Light Default — Warm Archival Paper harmonized with Leyte Story) */
+  --wa-paper: oklch(98.2% 0.011 88);
+  --wa-paper-2: oklch(95.8% 0.012 88);
+  --wa-paper-3: oklch(92.6% 0.013 92);
+  --wa-plate: oklch(99.4% 0.006 88);
 
   --wa-ink: oklch(20.5% 0.026 262);
   --wa-ink-2: oklch(36.0% 0.020 260);
   --wa-muted: oklch(48.0% 0.016 258);
 
-  --wa-rule: oklch(90.0% 0.009 252);
-  --wa-rule-2: oklch(82.0% 0.012 252);
+  --wa-rule: oklch(88.5% 0.011 96);
+  --wa-rule-2: oklch(80.5% 0.014 98);
 
   /* Keycap Surface */
   --wa-key-face: oklch(99.4% 0.003 250);
@@ -214,12 +214,9 @@ a:focus-visible {
 .brand-mark {
   width: 26px;
   height: 26px;
-  border-radius: 6px;
   flex-shrink: 0;
   display: grid;
   place-items: center;
-  background: var(--wa-graphite);
-  border: 1px solid var(--wa-rule-2);
 }
 
 .brand-title {
@@ -1034,6 +1031,41 @@ a:focus-visible {
 }
 
 .meter-fill.danger {
+  background: var(--wa-crimson);
+}
+
+a.btn {
+  text-decoration: none;
+}
+
+/* Ticket #402 10-sack rice tally bar (continuity with Leyte Story) */
+.slip-tally {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 8px 9px;
+  border-radius: var(--wa-radius-sm);
+  border: 1px solid var(--wa-rule);
+  background: var(--wa-plate);
+}
+
+.slip-boxes {
+  display: flex;
+  gap: 4px;
+}
+
+.slip-box {
+  flex: 1;
+  height: 9px;
+  border-radius: 2px;
+  background: var(--wa-accent);
+}
+
+.slip-box.spent {
+  background: var(--wa-rule-2);
+}
+
+.slip-box.excess {
   background: var(--wa-crimson);
 }
 

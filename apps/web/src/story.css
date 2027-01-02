@@ -1,0 +1,882 @@
+/*!
+ * DM Sans: Copyright 2014 The DM Sans Project Authors (https://github.com/googlefonts/dm-fonts)
+ * DM Serif Display: Copyright 2014-2017 Adobe Systems Incorporated (http://www.adobe.com/),
+ * with Reserved Font Name 'Source'. Copyright 2019 Google LLC.
+ * Licensed under the SIL Open Font License, Version 1.1.
+ * Full license text redistributed at /story-assets/fonts/OFL.txt
+ */
+
+@font-face {
+  font-family: 'DM Story Sans';
+  src: url('/story-assets/fonts/dm-sans.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'DM Story Sans';
+  src: url('/story-assets/fonts/bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'DM Story Display';
+  src: url('/story-assets/fonts/dm-serif-display.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'DM Story Display';
+  src: url('/story-assets/fonts/italic.woff2') format('woff2');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  margin: 0;
+  overflow-x: clip;
+  background: #fcf9f1;
+}
+
+body {
+  margin: 0;
+  overflow-x: clip;
+  background: #fcf9f1;
+  color: #142d3a;
+  font: 16px/1.48 'DM Story Sans', Arial, sans-serif;
+  --green: #006055;
+  --green-dark: #00433c;
+  --rule: #ccd0c5;
+  --blue: #225598;
+  --orange: #b44320;
+  --focus: #dc7938;
+  --ink-muted: #5b6967;
+  --paper: #fcf9f1;
+  --slip: #f2f3e6;
+}
+
+a,
+button {
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  text-decoration: none;
+  touch-action: manipulation;
+}
+
+a:hover,
+button:hover {
+  color: var(--green);
+  text-decoration: underline;
+}
+
+a:focus-visible,
+button:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+header,
+footer,
+.pair,
+.brand,
+.nav,
+.top,
+.line,
+.ticket,
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.wrap {
+  width: min(90%, 1340px);
+  margin: auto;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+}
+
+header {
+  padding: 23px 0;
+  border-bottom: 1px solid var(--rule);
+  gap: 12px;
+}
+
+.brand {
+  font-size: 23px;
+  font-weight: 700;
+  letter-spacing: -1.1px;
+  gap: 10px;
+  white-space: nowrap;
+}
+
+.brand:hover {
+  color: inherit;
+  text-decoration: none;
+}
+
+.brand svg {
+  width: 37px;
+  height: 37px;
+  flex-shrink: 0;
+}
+
+.nav {
+  gap: 28px;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.nav a {
+  border-left: 1px solid var(--rule);
+  padding-left: 26px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.nav span {
+  color: var(--green);
+}
+
+.mono,
+small,
+.step,
+.kicker {
+  font: 600 11px/1.4 'Courier New', monospace;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+}
+
+.kicker {
+  color: var(--green);
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.kicker::before {
+  content: '';
+  width: 28px;
+  height: 2px;
+  background: currentColor;
+  flex-shrink: 0;
+}
+
+main {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 40% 56%;
+  column-gap: 4%;
+  align-content: center;
+  padding: clamp(20px, 4vh, 64px) 0;
+}
+
+article {
+  align-self: center;
+  padding-left: 3%;
+  min-width: 0;
+}
+
+h1,
+h2 {
+  font: 400 clamp(56px, 6vw, 92px)/1.01 'DM Story Display', Georgia, serif;
+  letter-spacing: -0.045em;
+  margin: 22px 0;
+}
+
+em {
+  color: var(--green);
+}
+
+p {
+  font-size: clamp(17px, 1.4vw, 21px);
+  line-height: 1.53;
+  margin: 0 0 17px;
+  color: #374c53;
+  max-width: 38ch;
+}
+
+.question {
+  font-weight: 700;
+  font-size: clamp(17px, 1.36vw, 20px);
+  margin-bottom: 26px;
+  color: inherit;
+}
+
+.primary {
+  background: var(--green);
+  color: #ffffff;
+  padding: 16px 23px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  font-weight: 700;
+  min-height: 54px;
+  line-height: 1.2;
+}
+
+.primary:hover {
+  background: var(--green-dark);
+  text-decoration: none;
+  color: #ffffff;
+}
+
+.primary span {
+  font: 22px/1 Arial, sans-serif;
+}
+
+.actions {
+  justify-content: flex-start;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.alt {
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  font-weight: 700;
+}
+
+.hint {
+  font-size: 13px;
+  color: #61706c;
+  margin-top: 15px;
+}
+
+figure {
+  margin: 0;
+  align-self: center;
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+}
+
+.plate {
+  position: relative;
+  background:
+    linear-gradient(#d2d9d456 1px, transparent 1px),
+    linear-gradient(90deg, #d2d9d456 1px, transparent 1px);
+  background-size: 30px 30px;
+  padding: 3% 1% 0;
+}
+
+.plate picture,
+.plate img,
+.plate .art {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.plate img,
+.plate .art {
+  mix-blend-mode: multiply;
+  mask-image:
+    linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent),
+    linear-gradient(transparent, #000 10%, #000 93%, transparent);
+  -webkit-mask-image:
+    linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent),
+    linear-gradient(transparent, #000 10%, #000 93%, transparent);
+  mask-composite: intersect;
+  -webkit-mask-composite: source-in;
+}
+
+.plate .art {
+  aspect-ratio: 1536 / 1024;
+  background: url('/story-assets/leyte.png') center / contain no-repeat;
+  background: image-set(
+    url('/story-assets/leyte-desktop.webp') type('image/webp'),
+    url('/story-assets/leyte.png') type('image/png')
+  ) center / contain no-repeat;
+}
+
+.top {
+  color: #526767;
+  font-size: 11px;
+  padding: 0 2px 8px;
+}
+
+.cross {
+  font: 18px/1 monospace;
+  color: #789494;
+}
+
+.pair {
+  padding: 0 5%;
+  margin: -1.5% 0 0;
+  position: relative;
+  gap: 12%;
+}
+
+.truck {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  line-height: 1.26;
+  flex: 1;
+  justify-content: center;
+  background: var(--paper);
+  padding: 6px 0;
+  min-width: 0;
+}
+
+.truck b {
+  font-size: 14px;
+  display: block;
+}
+
+.truck small {
+  font-size: 10px;
+  display: block;
+  color: var(--ink-muted);
+  letter-spacing: 1px;
+}
+
+.letter {
+  display: grid;
+  place-items: center;
+  width: 31px;
+  height: 31px;
+  border-radius: 50%;
+  background: var(--blue);
+  color: #ffffff;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.truck:last-child .letter {
+  background: var(--orange);
+}
+
+.wire {
+  height: 19px;
+  border: 1px dashed #809489;
+  border-top: none;
+  width: 54%;
+  margin: 0 auto 13px;
+  position: relative;
+}
+
+.wire::after {
+  content: '';
+  position: absolute;
+  width: 1px;
+  height: 13px;
+  top: 100%;
+  left: 50%;
+  background: #809489;
+}
+
+.ticket {
+  position: relative;
+  width: 90%;
+  margin: auto;
+  border: 1px solid #9aaa99;
+  border-radius: 6px;
+  background: var(--slip);
+  box-shadow: 0 4px 0 #e4e7da, 0 10px 16px #273a2410;
+  text-align: left;
+  cursor: pointer;
+  color: #163f38;
+}
+
+.ticket:hover {
+  text-decoration: none;
+  background: #ebefde;
+}
+
+.stub {
+  padding: 15px 5%;
+  border-right: 1px dashed #94a593;
+  flex-shrink: 0;
+}
+
+.stub strong {
+  display: block;
+  font: 400 30px/1 'DM Story Display', Georgia, serif;
+  letter-spacing: -1px;
+}
+
+.ticket small {
+  letter-spacing: 1px;
+}
+
+.balance {
+  flex: 1;
+  padding: 0 5%;
+  min-width: 0;
+}
+
+.line {
+  gap: 10px;
+}
+
+.line b {
+  font-size: 16px;
+}
+
+.boxes {
+  display: flex;
+  gap: 4px;
+  margin-top: 9px;
+}
+
+.boxes i {
+  height: 10px;
+  background: #09665b;
+  flex: 1;
+  border-radius: 1px;
+}
+
+.boxes i.spent {
+  background: #cbd4c8;
+}
+
+.boxes i.excess {
+  background: var(--orange);
+}
+
+.inspect {
+  font-size: 19px;
+  margin-right: 4%;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+footer {
+  border-top: 1px solid var(--rule);
+  padding: 24px 0;
+  color: #61706c;
+  gap: 12px;
+}
+
+.step {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  color: #334f4d;
+}
+
+.steps {
+  display: flex;
+  gap: 6px;
+}
+
+.steps i {
+  height: 4px;
+  width: 32px;
+  background: #d4d9d0;
+  border-radius: 6px;
+}
+
+.steps .done {
+  background: var(--green);
+}
+
+footer a {
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+section.slip-modal {
+  margin: auto;
+  width: min(92%, 440px);
+  border: 1px solid #b2bba8;
+  background: var(--paper);
+  color: inherit;
+  border-radius: 12px;
+  padding: 25px;
+  box-shadow: 0 20px 80px #0d242040;
+}
+
+section.slip-modal p {
+  font-size: 15px;
+  max-width: none;
+}
+
+section.slip-modal h2 {
+  font-size: 34px;
+  margin: 14px 0;
+}
+
+section.slip-modal .line {
+  padding: 11px 0;
+  border-top: 1px dashed #bcc8be;
+  font-size: 14px;
+}
+
+section.slip-modal .primary {
+  width: 100%;
+  margin-top: 18px;
+}
+
+.smalltitle h1 {
+  font-size: clamp(42px, 4.8vw, 76px);
+}
+
+.smalltitle .actions {
+  gap: 15px;
+}
+
+.stamp {
+  position: absolute;
+  left: 50%;
+  top: 67%;
+  transform: translate(-50%, -50%) rotate(-6deg);
+  background: #fff9e8f5;
+  color: var(--green);
+  font-weight: 700;
+  border: 3px double;
+  padding: 6px 13px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  white-space: nowrap;
+  box-shadow: 0 4px 8px #39271018;
+}
+
+.stamp.over {
+  color: var(--orange);
+}
+
+.stamp:empty {
+  display: none;
+}
+
+aside {
+  display: none;
+  min-height: 100svh;
+  padding: 14px 0;
+}
+
+aside:target {
+  display: flex;
+}
+
+.wrap:not(:target):not(#s0),
+body:has(:target) #s0:not(:target) {
+  display: none;
+}
+
+@media (max-width: 930px) {
+  .wrap {
+    width: 93%;
+  }
+
+  main {
+    grid-template-columns: 41% 56%;
+    gap: 3%;
+  }
+
+  .ticket {
+    width: 99%;
+  }
+
+  .line b {
+    font-size: 14px;
+  }
+
+  .top {
+    font-size: 10px;
+  }
+
+  .pair {
+    gap: 6%;
+    padding: 0;
+  }
+
+  article {
+    padding: 0;
+  }
+
+  .truck b {
+    font-size: 13px;
+  }
+
+  .ticket small {
+    font-size: 9px;
+  }
+}
+
+@media (max-width: 760px) {
+  .wrap {
+    width: min(92%, 500px);
+  }
+
+  header {
+    padding: 13px 0;
+  }
+
+  .brand {
+    font-size: 19px;
+    gap: 7px;
+  }
+
+  .brand svg {
+    width: 30px;
+    height: 30px;
+  }
+
+  .nav {
+    font-size: 13px;
+    gap: 10px;
+  }
+
+  .nav a {
+    padding: 0;
+    border: 0;
+  }
+
+  .nav span,
+  .top,
+  footer .mono {
+    display: none;
+  }
+
+  main {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    padding: 21px 0;
+  }
+
+  article {
+    display: contents;
+  }
+
+  .kicker {
+    font-size: 10px;
+    align-self: center;
+  }
+
+  h1,
+  .smalltitle h1 {
+    font-size: clamp(31px, 8.65vw, 46px);
+    margin: 9px 0 12px;
+    line-height: 1.1;
+    text-align: center;
+  }
+
+  h1 br {
+    display: none;
+  }
+
+  figure {
+    order: 1;
+    width: 100%;
+    margin: 0 auto 19px;
+  }
+
+  .plate {
+    padding: 0;
+  }
+
+  .pair {
+    margin-top: -4%;
+    gap: 8px;
+  }
+
+  .truck {
+    gap: 7px;
+  }
+
+  .truck b {
+    font-size: 12px;
+  }
+
+  .truck small {
+    font-size: 9px;
+  }
+
+  .letter {
+    height: 25px;
+    width: 25px;
+    font-size: 14px;
+  }
+
+  .wire {
+    height: 8px;
+    margin-bottom: 7px;
+  }
+
+  .wire::after {
+    height: 7px;
+  }
+
+  .stub {
+    padding: 8px 4%;
+  }
+
+  .stub strong {
+    font-size: 21px;
+  }
+
+  .ticket {
+    width: 100%;
+  }
+
+  .balance {
+    padding: 0 4%;
+  }
+
+  .boxes {
+    margin-top: 5px;
+    gap: 3px;
+  }
+
+  .boxes i {
+    height: 7px;
+  }
+
+  .line b {
+    font-size: 13px;
+  }
+
+  .ticket small {
+    font-size: 9px;
+    letter-spacing: 0.5px;
+  }
+
+  p,
+  .question,
+  .actions,
+  .hint {
+    order: 2;
+  }
+
+  p,
+  .question {
+    font-size: 16px;
+    max-width: none;
+    margin: 0 0 9px;
+    line-height: 1.4;
+  }
+
+  .question {
+    margin-bottom: 15px;
+  }
+
+  .actions {
+    justify-content: center;
+  }
+
+  .primary {
+    width: 100%;
+    min-height: 48px;
+    padding: 13px 18px;
+  }
+
+  .hint {
+    margin-top: 10px;
+    text-align: center;
+    font-size: 12px;
+  }
+
+  .steps i {
+    width: 16px;
+  }
+
+  footer {
+    padding: 15px 0;
+  }
+
+  .step {
+    font-size: 10px;
+    letter-spacing: 0.6px;
+  }
+
+  .stamp {
+    font-size: 12px;
+  }
+
+  .smalltitle .plate,
+  .smalltitle .stamp {
+    display: none;
+  }
+
+  .smalltitle .pair {
+    margin-top: 0;
+  }
+
+  .smalltitle h1 {
+    margin-bottom: 18px;
+  }
+
+  .smalltitle p {
+    font-size: 17px;
+    line-height: 1.5;
+  }
+}
+
+@media (max-width: 640px) {
+  .plate .art {
+    background-image: url('/story-assets/leyte.png');
+    background-image: image-set(
+      url('/story-assets/leyte-mobile.webp') type('image/webp'),
+      url('/story-assets/leyte.png') type('image/png')
+    );
+  }
+}
+
+@media (max-width: 360px) {
+  .brand {
+    font-size: 17px;
+  }
+
+  .nav {
+    font-size: 12px;
+  }
+
+  .truck b {
+    font-size: 11px;
+  }
+
+  .line b {
+    font-size: 12px;
+  }
+
+  .steps i {
+    width: 12px;
+  }
+
+  footer a {
+    font-size: 12px;
+  }
+}
+
+@media print {
+  body .wrap.wrap[id] {
+    display: flex !important;
+    break-after: page;
+    min-height: 98vh;
+  }
+
+  aside:target {
+    display: none;
+  }
+
+  * {
+    print-color-adjust: exact;
+  }
+}
