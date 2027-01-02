@@ -1458,6 +1458,8 @@ a.btn {
   display: flex;
   flex-direction: column;
   gap: 10px;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .story-contrast-card.before {
@@ -1474,6 +1476,11 @@ a.btn {
   justify-content: space-between;
   gap: 8px;
   flex-wrap: wrap;
+}
+
+.story-card-top .stamp-badge {
+  white-space: normal;
+  max-width: 100%;
 }
 
 .story-metric {
@@ -1629,8 +1636,26 @@ a.btn {
 }
 
 @media (max-width: 540px) {
+  .hide-xs {
+    display: none;
+  }
+
   .topbar-inner {
-    padding: 7px 12px;
+    padding: 7px 10px;
+    gap: 8px;
+  }
+
+  .brand-group {
+    gap: 7px;
+  }
+
+  .brand-title {
+    font-size: 0.98rem;
+  }
+
+  .topbar-utils {
+    gap: 4px;
+    flex-shrink: 0;
   }
 
   .brand-divider,

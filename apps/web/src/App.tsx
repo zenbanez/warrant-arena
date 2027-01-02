@@ -586,7 +586,7 @@ export function App() {
 
           <div className="topbar-utils">
             <a id="story-link" href="/" className="btn btn-quiet btn-sm">
-              The Story
+              <span className="hide-xs">The </span>Story
             </a>
 
             <button
@@ -600,7 +600,7 @@ export function App() {
               title="Optional Gemini API Key (BYOK)"
             >
               <span className={`status-dot ${byokKey || config?.hasServerKey ? 'live' : ''}`} />
-              {byokKey ? 'BYOK' : 'API Key'}
+              {byokKey ? 'BYOK' : (<><span className="hide-xs">API </span>Key</>)}
             </button>
 
             <button
